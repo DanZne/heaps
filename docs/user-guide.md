@@ -212,6 +212,7 @@ Heaps also writes these files:
 | Path | Contents |
 |---|---|
 | `~/.config/net-handler/state.json` | Your choices in the apps, no secrets |
+| `~/.local/share/applications/heaps.desktop` | The app menu entry that `--install` writes. Delete it when you replace the AppImage with the `.deb`, or the menu may show Heaps twice |
 | `~/.config/autostart/heaps.desktop` | Opens the desktop app at login, see [Open at startup](#open-at-startup) |
 | `~/.cache/heaps/` | Site icons |
 | `~/.config/opencode/opencode.json` | See [Models and API keys](#models-and-api-keys). Heaps keeps two backups beside it, `.nh-backup` and `.nh-orig`, which can contain an API key |
