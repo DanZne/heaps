@@ -46,7 +46,7 @@ The option needs a desktop that supports autostart entries, such as GNOME or KDE
 
 ### Panel icon
 
-While Heaps runs, **H.** is in the panel of your desktop, even after you close the window. Click a VPN in its menu to open the VPN's page. **Shut down…** does the same as the power button, and is also how you quit Heaps itself.
+While Heaps runs, **H.** is in the panel of your desktop, even after you close the window. Click a VPN in its menu to open the VPN's page, or **Open app** to open the window on the VPNs page. **Shut down…** does the same as the power button, and is also how you quit Heaps itself.
 
 Ubuntu and KDE show such icons. On a desktop that does not, closing the window quits the desktop app.
 
@@ -77,6 +77,8 @@ To add sites, open the VPN's page and click **Add sites**. Enter one site per li
 
 - Only the host name counts: `https://jira.example.com/browse/1` becomes `jira.example.com`.
 - Subdomains are included. If two entries match, the more specific one wins.
+- A pattern covers many names at once. `*` stands for any letters, digits, and hyphens inside one part of a name, and `(com|co|tech)` for one of the alternatives. For example, `example.(com|co|tech)` covers `example.com`, `f.example.co`, and `ai.example.tech`, and `ai-*.example.com` covers `ai-1.example.com` and `ai-test.example.com`.
+- A pattern must end in a fixed domain, so `example.*` does not work: list the endings instead. Other names under that domain, such as `www.example.com` for `ai-*.example.com`, still connect directly, but get only their IPv4 address.
 - To move a site, drag it to another VPN on the **VPNs** page. Dropping it on **No VPN** takes it off the list, and each app then uses its own route for it. A VPN shows its first three sites there, or only their number in little space; move the others on the VPN's page.
 - A site belongs to at most one VPN, and a VPN has at most 200 sites. An IP address cannot be a site.
 - Some sites load content from other domains, as YouTube does from `googlevideo.com`. Heaps suggests the ones it knows. To find others, [inspect the app's connections](#inspect-connections).
