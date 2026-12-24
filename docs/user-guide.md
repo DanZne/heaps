@@ -19,7 +19,7 @@ The commands below use the names that the `.deb` installs. With the AppImage, us
   - The plus adds a VPN.
   - The gear opens **Settings**.
   - The power button closes the apps in your VPNs, disconnects the VPNs, stops the daemon, and quits. It asks first.
-- **VPNs:** shows each VPN with its apps and sites. Point at an app to launch, stop, or restart it, or to choose its VPN with **Goes…**. You can also drag an app to another VPN or to **No VPN** with the mouse; `Esc` cancels.
+- **VPNs:** shows each VPN with its apps and sites. Point at an app to launch, stop, or restart it, or to choose its VPN with **Goes…**. You can also drag an app or a site to another VPN or to **No VPN** with the mouse; `Esc` cancels.
 - **A VPN's page:** holds its auto reload, apps, and sites. In a window without room for them, each is behind a button to the right of **Edit**; a yellow triangle on the button means that something there needs attention.
 - **Menus:** the three dots beside an app, a VPN, or a list of configs hold the actions that you need less often, such as **Restart**, **Show connections**, and **Remove VPN**.
 - **Window buttons,** at the top left: red closes the window, yellow minimizes it, and green maximizes it. To move the window, drag its top or a page's title.
@@ -77,6 +77,7 @@ To add sites, open the VPN's page and click **Add sites**. Enter one site per li
 
 - Only the host name counts: `https://jira.example.com/browse/1` becomes `jira.example.com`.
 - Subdomains are included. If two entries match, the more specific one wins.
+- To move a site, drag it to another VPN on the **VPNs** page. Dropping it on **No VPN** takes it off the list, and each app then uses its own route for it. A VPN shows its first three sites there, or only their number in little space; move the others on the VPN's page.
 - A site belongs to at most one VPN, and a VPN has at most 200 sites. An IP address cannot be a site.
 - Some sites load content from other domains, as YouTube does from `googlevideo.com`. Heaps suggests the ones it knows. To find others, [inspect the app's connections](#inspect-connections).
 
