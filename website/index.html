@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Heaps for Linux</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Heaps sends the apps and sites you choose through OpenVPN, VLESS, or Cisco AnyConnect. Everything else on your Linux computer connects as usual.">
+<meta name="description" content="Heaps sends the apps and sites you choose through OpenVPN, VLESS, Cisco AnyConnect, or FortiVPN. Everything else on your Linux computer connects as usual.">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
@@ -163,7 +163,7 @@
 <ul class="wrap features">
   <li><h2>Only the apps you choose</h2><p>Each app uses at most one VPN. The rest of your computer is left alone.</p></li>
   <li><h2>Sites, in every app</h2><p>Give a site its own VPN, and every app on the computer uses it for that site.</p></li>
-  <li><h2>Several VPNs at once</h2><p>OpenVPN, VLESS, and Cisco AnyConnect, without Cisco’s own client.</p></li>
+  <li><h2>Several VPNs at once</h2><p>OpenVPN, VLESS, Cisco AnyConnect, and FortiVPN, without the clients of Cisco or Fortinet.</p></li>
   <li><h2>Desktop and terminal</h2><p>VPNs and apps keep running when you close Heaps. Scripts use <code>nh</code>.</p></li>
 </ul>
 
@@ -182,7 +182,7 @@
     <div><dt>No kill switch for apps</dt><dd>When a VPN drops, its apps connect directly until it is back or you stop them. Do not rely on Heaps where a leak would put you at risk. Sites are blocked instead.</dd></div>
     <div><dt>IPv6 and DNS</dt><dd>IPv6 is blocked for apps in a VPN; they use IPv4. The names that apps look up do not go through their VPN.</dd></div>
     <div><dt>Snaps and Chromium-based apps</dt><dd>Snaps and apps like Chrome and Signal are routed a moment after they start, so their first connections can be direct.</dd></div>
-    <div><dt>AnyConnect</dt><dd>Only your company’s networks go through it. Logins that need a browser or a client certificate are not supported.</dd></div>
+    <div><dt>AnyConnect and FortiVPN</dt><dd>Only your company’s networks go through them. Logins that need a browser or a client certificate are not supported.</dd></div>
   </dl>
   <p><a href="https://github.com/DanZne/heaps/blob/master/docs/user-guide.md#known-limitations">All known limitations</a></p>
 </section>

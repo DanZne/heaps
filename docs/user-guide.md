@@ -100,7 +100,7 @@ Auto reload reconnects a VPN that is connected but no longer works, or that has 
 
 The daemon requests the test site through the VPN every 30 seconds, even while the desktop app is closed. It reconnects the VPN when the site has not answered for the time limit, and tries again after the same time if that fails. While the VPN reconnects, its apps connect directly.
 
-For AnyConnect, save your login and authenticator link, and choose a test site inside the company network. To follow the reconnects, search the logs for `auto reload`.
+For AnyConnect and FortiVPN, choose a test site inside the company network, and save your login and, if the server asks for a code, the authenticator link. AnyConnect always needs both. To follow the reconnects, search the logs for `auto reload`.
 
 ### Inspect connections
 
@@ -115,18 +115,25 @@ The desktop and terminal apps check once at startup whether a newer version exis
 
 To update, install the new package, stop everything with the power button, and start Heaps again. Until then, the old daemon keeps running.
 
-## Cisco AnyConnect
+Do not return to a version that lacks a VPN type you use: it cannot open your configuration.
 
-Heaps asks for a one-time code when you connect. If you save the authenticator's `otpauth://` link, Heaps fills in the code itself. That is convenient but keeps both factors on one computer.
+## AnyConnect and FortiVPN
 
-Two cases need a setting in `anyconnect.json`:
+FortiVPN is the SSL VPN of a Fortinet FortiGate. Both types sign in to a company server with your user name and password, and carry only the company's networks.
 
-- **Several login groups:** set `authgroup`.
-- **Untrusted certificate:** the log shows a `--servercert pin-sha256:…` line. Confirm the value with your administrator, then set it as `servercert`.
+- **One-time code:** Heaps asks for it when you connect. If you save the authenticator's `otpauth://` link, Heaps fills in the code, and asks you only if the server refuses it. That is convenient but keeps both factors on one computer.
+- **Realm** (FortiVPN): add it to the host, as in `vpn.example.com/staff`.
+- **Login group** (AnyConnect): if the server has several, set `authgroup` in `anyconnect.json`.
+
+### Server certificate
+
+Leave **Server certificate** empty, and Heaps checks the certificate itself. It does not send your password to a server that fails the check.
+
+A server whose certificate no public authority has signed always fails. The message then shows the certificate's pin, `pin-sha256:…`. Confirm the pin with your administrator before you enter it as **Server certificate**, or you could send your password to a stranger. Heaps then accepts only this certificate; if the server gets a new key, you need the new pin.
 
 ## Models and API keys
 
-Set the models URL and your API keys in **Settings**. Heaps loads the models through a connected OpenVPN or AnyConnect VPN, not through VLESS. If your server does not answer over AnyConnect, use OpenVPN.
+Set the models URL and your API keys in **Settings**. Heaps loads the models through a connected VPN of any type except VLESS. If your server does not answer over AnyConnect, use OpenVPN.
 
 - **API key:** choosing a key writes it to `~/.config/opencode/opencode.json`.
 - **Model list:** Heaps writes it only if the daemon runs with `--models-write`. `scripts/run.sh` sets that option; the desktop app sets it only if you start it with `heaps --models-write`. Otherwise the daemon only logs what it would change.
@@ -146,7 +153,7 @@ Run `nh`. Press `?` for all keys.
 | `Space` | Overview, VPN | Connect or disconnect the VPN |
 | `+`, `-` | Overview, VPN | Add a VPN or VLESS link; remove the VPN |
 | `r`, `m` | Overview | Reload the models; show all models |
-| `Enter` | OpenVPN, AnyConnect | Connect or disconnect |
+| `Enter` | OpenVPN, AnyConnect, FortiVPN | Connect or disconnect |
 | `Enter`, `r`, `o` | VLESS | Use the config or disconnect; reload; ping |
 | `→`, `←` | VLESS | Move to the app list and back |
 | `l`, `x`, `r`, `t` | Apps, VPN | Launch, stop, or restart the app; assign it to the next VPN, or to none after the last |
@@ -179,6 +186,7 @@ The terminal app has no settings for sites or auto reload, although both keep wo
 nh --vpn on                  # or off; add --id openvpn2 for another VPN
 nh --vless on:main           # a source or config name; or off, reload, ping
 nh --anyconnect on           # or off; asks for the one-time code
+nh --fortivpn on             # or off; asks for a code if the server does
 nh --run opencode            # run a terminal app inside its VPN
 nh --stop-all                # stop the apps, all VPNs, and the daemon
 nh --stop                    # stop the VPNs and the daemon, not the apps
@@ -206,6 +214,7 @@ Heaps keeps its configuration in `~/.config/heaps`. You rarely need to edit it.
     profile.ovpn, auth.txt                    OpenVPN: profile; login or key passphrase
     sources.json                              VLESS: {"name": "https://… or vless://…"}
     anyconnect.json, pass.txt, totp.txt       AnyConnect: server settings; login; authenticator secret
+    fortivpn.json, pass.txt, totp.txt         FortiVPN: the same; the server is host:port
 ```
 
 Heaps also writes these files:
@@ -243,7 +252,7 @@ systemd-run --user --pty --slice=nh-vless.slice curl -s https://ifconfig.me
 curl -s https://ifconfig.me
 ```
 
-The slices are `nh-ovpn.slice`, `nh-vless.slice`, and `nh-ac.slice`. A second VPN of the same type has a number, as in `nh-ovpn2.slice`. AnyConnect carries only company networks, so test it with a company address.
+The slices are `nh-ovpn.slice`, `nh-vless.slice`, `nh-ac.slice`, and `nh-forti.slice`. A second VPN of the same type has a number, as in `nh-ovpn2.slice`. Test AnyConnect and FortiVPN with a company address, because they carry nothing else.
 
 ### Check a site's route
 
@@ -255,7 +264,7 @@ resolvectl query jira.example.com
 
 ### Check that a VPN left nothing behind
 
-After you disconnect a VPN, its table (`nh_ovpn`, `nh_vless`, or `nh_ac`) no longer exists:
+After you disconnect a VPN, its table (`nh_ovpn`, `nh_vless`, `nh_ac`, or `nh_forti`) no longer exists:
 
 ```bash
 sudo nft list tables
@@ -283,5 +292,7 @@ Neither app supports screen readers.
 
 **VPN types**
 
-- AnyConnect: public sites on its list do not load through it, and company host names resolve only for listed sites. Logins that need a browser or a client certificate are not supported.
+- AnyConnect and FortiVPN: public sites on their lists do not load through them, and company host names resolve only for listed sites. Logins that need a browser or a client certificate are not supported.
+- FortiVPN: the IPsec VPN of a FortiGate is not supported.
+- VLESS: the addresses that its apps connect to are written to the [daemon's log](#read-the-logs). Do not share that log.
 - Heaps shows other VPN clients but never stops them. Cisco's own client can block Heaps with its firewall.
