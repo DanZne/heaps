@@ -1,0 +1,48 @@
+# Publishes the website (website/) to GitHub Pages. Only the files of the
+# page are uploaded, and version.json with the newest release, which Heaps asks
+# for when it starts. release.yml runs this again after a release.
+name: Website
+
+on:
+  push:
+    branches: [master]
+    paths: [website/**, .github/workflows/website.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: website
+          persist-credentials: false
+      - run: |
+          mkdir _site
+          cp -r website/index.html website/style.css website/main.js website/assets _site/
+          # A new address for each version, so that no browser shows a new page
+          # with the styles it still has from the last one.
+          sed -i -E "s/(style\.css|main\.js)\"/\1?v=${GITHUB_SHA::8}\"/" _site/index.html
+          grep -c "?v=${GITHUB_SHA::8}" _site/index.html | grep -qx 2
+          gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '{version: (.tag_name | ltrimstr("v"))}' > _site/version.json
+          cat _site/version.json
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v5

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">Heaps</title><desc id="desc">Warm off-white H with a bright green connection dot on a deep charcoal background.</desc>
+<rect width="512" height="512" rx="112" fill="#171A1F"/>
+<g transform="translate(256 256) scale(1.3) translate(-262 -256)">
+<path d="M156 330V182h38v54h62v-54h38v148h-38v-60h-62v60z" fill="#F5F3EE"/>
+<circle cx="345" cy="300" r="23" fill="#7FC58A"/>
+</g>
+</svg>
