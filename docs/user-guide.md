@@ -129,7 +129,7 @@ Two cases need a setting in `anyconnect.json`:
 Set the models URL and your API keys in **Settings**. Heaps loads the models through a connected OpenVPN or AnyConnect VPN, not through VLESS. If your server does not answer over AnyConnect, use OpenVPN.
 
 - **API key:** choosing a key writes it to `~/.config/opencode/opencode.json`.
-- **Model list:** Heaps writes it only if the daemon runs with `--models-write`. `scripts/run.sh` sets that option; the desktop app sets it only if you start it with `heaps --models-write`. Otherwise the daemon only logs what it would change.
+- **Model list:** Heaps writes it only if the daemon runs with `--models-write`: start the desktop app with `heaps --models-write`, or the daemon with `sudo nhd --models-write`. Otherwise the daemon only logs what it would change.
 
 A model marked **slow** works but took more than 10 seconds to answer.
 
@@ -226,10 +226,9 @@ Versions before 0.5.0 used `~/.heaps`. Heaps moves that directory the first time
 
 In the desktop app, open **Settings > Open logs**. If the daemon does not start, read its log directly:
 
-| Daemon started by | Log |
-|---|---|
-| Desktop app | `journalctl -u heaps-daemon` |
-| `scripts/run.sh` | `~/.local/state/net-handler/nhd.log` |
+```bash
+journalctl -u heaps-daemon
+```
 
 ### Check an app's route
 
