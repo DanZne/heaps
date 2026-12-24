@@ -1,0 +1,285 @@
+# Heaps user guide
+
+Heaps consists of three programs:
+
+| Program | Role |
+|---|---|
+| `heaps` | Desktop app |
+| `nh` | Terminal app and command line |
+| `nhd` | Daemon that runs as root and owns the VPN connections |
+
+Closing the desktop or terminal app leaves your VPNs and apps running. The desktop app stays in the [panel](#panel-icon).
+
+The commands below use the names that the `.deb` installs. With the AppImage, use `./Heaps-*-x86_64.AppImage` for `heaps` and `./Heaps-*-x86_64.AppImage nh` for `nh`.
+
+## Desktop app
+
+- **Sidebar:** opens the pages and shows the status of each VPN. Point at a VPN for details. **Settings** explains the status marks.
+- **Toolbar,** at the top right of every page:
+  - The plus adds a VPN.
+  - The gear opens **Settings**.
+  - The power button closes the apps in your VPNs, disconnects the VPNs, stops the daemon, and quits. It asks first.
+- **VPNs:** shows each VPN with its apps and sites. Point at an app to launch, stop, or restart it, or to choose its VPN with **Goes…**. You can also drag an app to another VPN or to **No VPN** with the mouse; `Esc` cancels.
+- **A VPN's page:** holds its auto reload, apps, and sites. In a window without room for them, each is behind a button to the right of **Edit**; a yellow triangle on the button means that something there needs attention.
+- **Menus:** the three dots beside an app, a VPN, or a list of configs hold the actions that you need less often, such as **Restart**, **Show connections**, and **Remove VPN**.
+- **Window buttons,** at the top left: red closes the window, yellow minimizes it, and green maximizes it. To move the window, drag its top or a page's title.
+
+| Key | Action |
+|---|---|
+| `Ctrl+1`, `Ctrl+2`, `Ctrl+3` | Open VPNs, Apps, or Models |
+| `Ctrl+,` | Open Settings |
+| `Ctrl+N` | Add a VPN |
+| `Ctrl+F` | Search the page; on a page without a search, search the apps |
+
+### Appearance
+
+- **Theme** follows your desktop until you choose one in **Settings**.
+- **Scale,** also in **Settings**, sets the size of text and controls, from 100% to 200%. The default is 125%. A window that is too small for the scale uses the largest one that fits.
+- **Text scaling** of GNOME applies on top of the scale. Heaps reads it when it starts.
+- **Reduced motion** of your desktop turns off the animations.
+
+### Open at startup
+
+The window opens when you log in to your computer. This does not start the daemon or turn on a VPN. To turn it off, use **Open at startup** in **Settings** or your desktop's own list of startup apps.
+
+The option needs a desktop that supports autostart entries, such as GNOME or KDE Plasma. With the AppImage, open Heaps once after you move or replace the file.
+
+### Panel icon
+
+While Heaps runs, **H.** is in the panel of your desktop, even after you close the window. Click a VPN in its menu to open the VPN's page. **Shut down…** does the same as the power button, and is also how you quit Heaps itself.
+
+Ubuntu and KDE show such icons. On a desktop that does not, closing the window quits the desktop app.
+
+On GNOME 45 to 50, the menu can have a switch for each VPN. Install it, then log out and in once:
+
+```bash
+heaps --install-gnome
+```
+
+The switch turns the VPN on or off, and the rest of the row opens its page. With the keyboard, `Space` is the switch and `Enter` opens the page. Repeat the command after you update Heaps. To remove the menu, run `gnome-extensions uninstall heaps@danzne.github.io`.
+
+### Apps
+
+Heaps finds apps through your app menu. An app belongs to at most one VPN; an app without one connects directly.
+
+A running app keeps its connection until it restarts, so Heaps offers a restart when you move an app to another VPN.
+
+Two options in **Settings** link apps to their VPN. Both are off by default:
+
+- **Reopen my last apps** opens the apps you last used with a VPN when it connects.
+- **Close apps with their VPN** closes a VPN's apps before you disconnect it. Save your work first: apps that do not close are killed after about 90 seconds.
+
+### Sites
+
+A site on a VPN's list uses that VPN **in every app**, even in an app that is assigned to another VPN. No restart is needed.
+
+To add sites, open the VPN's page and click **Add sites**. Enter one site per line, or paste page addresses:
+
+- Only the host name counts: `https://jira.example.com/browse/1` becomes `jira.example.com`.
+- Subdomains are included. If two entries match, the more specific one wins.
+- A site belongs to at most one VPN, and a VPN has at most 200 sites. An IP address cannot be a site.
+- Some sites load content from other domains, as YouTube does from `googlevideo.com`. Heaps suggests the ones it knows. To find others, [inspect the app's connections](#inspect-connections).
+
+What happens to a site depends on its VPN:
+
+| VPN | The site |
+|---|---|
+| Connected | Uses the VPN |
+| Dropped or reconnecting | Is blocked until the VPN is back, or until you click **Connect directly** on the VPN's page |
+| Turned off | Connects directly after a few seconds |
+
+> [!IMPORTANT]
+> Turn off secure DNS in your browser, or it bypasses the list: **DNS over HTTPS** in Firefox, **Use secure DNS** in Chrome.
+
+Connections that are already open keep their route until they reconnect. Heaps downloads each site's icon from the site itself, through its VPN.
+
+### Auto reload
+
+Auto reload reconnects a VPN that is connected but no longer works, or that has dropped. Turn it on in the card above the apps on the VPN's page, and choose a test site and a time limit from 1 minute to 24 hours. The card then shows the current state; point at it for details.
+
+The daemon requests the test site through the VPN every 30 seconds, even while the desktop app is closed. It reconnects the VPN when the site has not answered for the time limit, and tries again after the same time if that fails. While the VPN reconnects, its apps connect directly.
+
+For AnyConnect, save your login and authenticator link, and choose a test site inside the company network. To follow the reconnects, search the logs for `auto reload`.
+
+### Inspect connections
+
+Choose **Show connections** in an app's menu, or click the eye button on its card on the VPNs page, to see each connection live: the site, its route, and the amount of data. Select a connection for details. Nothing is saved, and the inspection ends when you leave the page.
+
+- HTTPS content stays encrypted. Heaps shows requests only for plain HTTP, and responses only on ports 80 and 8080.
+- A name in a lighter color is a guess, based on what the address is known for. Several sites can share one address.
+
+### Updates
+
+The desktop and terminal apps check once at startup whether a newer version exists. The request goes to GitHub Pages and contains no identifier. Heaps never installs an update itself. To turn the check off, use **Check for updates** in **Settings**.
+
+To update, install the new package, stop everything with the power button, and start Heaps again. Until then, the old daemon keeps running.
+
+## Cisco AnyConnect
+
+Heaps asks for a one-time code when you connect. If you save the authenticator's `otpauth://` link, Heaps fills in the code itself. That is convenient but keeps both factors on one computer.
+
+Two cases need a setting in `anyconnect.json`:
+
+- **Several login groups:** set `authgroup`.
+- **Untrusted certificate:** the log shows a `--servercert pin-sha256:…` line. Confirm the value with your administrator, then set it as `servercert`.
+
+## Models and API keys
+
+Set the models URL and your API keys in **Settings**. Heaps loads the models through a connected OpenVPN or AnyConnect VPN, not through VLESS. If your server does not answer over AnyConnect, use OpenVPN.
+
+- **API key:** choosing a key writes it to `~/.config/opencode/opencode.json`.
+- **Model list:** Heaps writes it only if the daemon runs with `--models-write`. `scripts/run.sh` sets that option; the desktop app sets it only if you start it with `heaps --models-write`. Otherwise the daemon only logs what it would change.
+
+A model marked **slow** works but took more than 10 seconds to answer.
+
+To compare the file with the latest models without changing it, run `nh --models-diff`.
+
+## Terminal app
+
+Run `nh`. Press `?` for all keys.
+
+| Key | Where | Action |
+|---|---|---|
+| `Tab`, `0`–`2`, `.` | Everywhere | Switch tabs: Overview, Apps, Models, Logs |
+| Arrows, `Enter` | Overview | Select and open a VPN |
+| `Space` | Overview, VPN | Connect or disconnect the VPN |
+| `+`, `-` | Overview, VPN | Add a VPN or VLESS link; remove the VPN |
+| `r`, `m` | Overview | Reload the models; show all models |
+| `Enter` | OpenVPN, AnyConnect | Connect or disconnect |
+| `Enter`, `r`, `o` | VLESS | Use the config or disconnect; reload; ping |
+| `→`, `←` | VLESS | Move to the app list and back |
+| `l`, `x`, `r`, `t` | Apps, VPN | Launch, stop, or restart the app; assign it to the next VPN, or to none after the last |
+| `Enter`, `a` | Apps | Launch the app; find new apps |
+| `v`, `u` | Models | Choose the VPN for loading models; set the models URL |
+| `k` | Everywhere | Manage API keys |
+| `Esc` | Other screens | Return to Overview |
+| `Esc` `Esc` | Overview | Stop the apps, all VPNs, and the daemon |
+| `q` | Everywhere | Close the terminal app only |
+
+App status:
+
+| Status | Meaning |
+|---|---|
+| `● running` | Runs in its VPN |
+| `● running · own scope` | Runs in its VPN, as a snap or browser that systemd manages separately |
+| `● running · direct` | Runs without a VPN, as configured |
+| `⚠ outside` | Is assigned to a VPN but connects directly, because it was not started by Heaps; press `r` to restart it |
+| `⚠ partly outside` | Some of its processes connect directly |
+| `⚠ wrong tunnel` | Runs in a VPN that it is not assigned to |
+| `○ stopped` | Not running |
+
+`8·3·2 apps` on a VPN means 8 assigned, 3 running, and 2 of those outside the VPN.
+
+The terminal app has no settings for sites or auto reload, although both keep working, and it cannot inspect connections. `Esc` `Esc` leaves snaps and browsers with their own scope running, and they then connect directly. The desktop app's power button closes them too.
+
+## Command line
+
+```bash
+nh --vpn on                  # or off; add --id openvpn2 for another VPN
+nh --vless on:main           # a source or config name; or off, reload, ping
+nh --anyconnect on           # or off; asks for the one-time code
+nh --run opencode            # run a terminal app inside its VPN
+nh --stop-all                # stop the apps, all VPNs, and the daemon
+nh --stop                    # stop the VPNs and the daemon, not the apps
+```
+
+For the terminal app's appearance, use `--theme auto|dark|light|mono` and `--flags color|emoji|code`. Run any program with `-h` for all options.
+
+The desktop app starts the daemon for you. To start it yourself, run `sudo nhd`.
+
+## Configuration files
+
+Heaps keeps its configuration in `~/.config/heaps`. You rarely need to edit it.
+
+> [!CAUTION]
+> This directory contains your passwords and keys. Never share it.
+
+```
+~/.config/heaps/
+  heaps.json               VPNs, auto reload, models URL
+  apps.json                apps: name, id, source, optional procs and terminalCommand
+  keys.json                API keys
+  vpn/<id>/
+    whitelist.json         ids of the assigned apps, such as ["firefox"]
+    sites.json             assigned sites, such as ["jira.example.com"]
+    profile.ovpn, auth.txt                    OpenVPN: profile; login or key passphrase
+    sources.json                              VLESS: {"name": "https://… or vless://…"}
+    anyconnect.json, pass.txt, totp.txt       AnyConnect: server settings; login; authenticator secret
+```
+
+Heaps also writes these files:
+
+| Path | Contents |
+|---|---|
+| `~/.config/net-handler/state.json` | Your choices in the apps, no secrets |
+| `~/.config/autostart/heaps.desktop` | Opens the desktop app at login, see [Open at startup](#open-at-startup) |
+| `~/.cache/heaps/` | Site icons |
+| `~/.config/opencode/opencode.json` | See [Models and API keys](#models-and-api-keys). Heaps keeps two backups beside it, `.nh-backup` and `.nh-orig`, which can contain an API key |
+
+Versions before 0.5.0 used `~/.heaps`. Heaps moves that directory the first time it starts while the daemon is stopped.
+
+## Troubleshooting
+
+### Read the logs
+
+In the desktop app, open **Settings > Open logs**. If the daemon does not start, read its log directly:
+
+| Daemon started by | Log |
+|---|---|
+| Desktop app | `journalctl -u heaps-daemon` |
+| `scripts/run.sh` | `~/.local/state/net-handler/nhd.log` |
+
+### Check an app's route
+
+Compare your public address inside and outside the VPN's slice:
+
+```bash
+systemd-run --user --pty --slice=nh-vless.slice curl -s https://ifconfig.me
+```
+
+```bash
+curl -s https://ifconfig.me
+```
+
+The slices are `nh-ovpn.slice`, `nh-vless.slice`, and `nh-ac.slice`. A second VPN of the same type has a number, as in `nh-ovpn2.slice`. AnyConnect carries only company networks, so test it with a company address.
+
+### Check a site's route
+
+While the VPN is connected, the site resolves to an address that starts with `198.19.`. This placeholder exists only on your computer.
+
+```bash
+resolvectl query jira.example.com
+```
+
+### Check that a VPN left nothing behind
+
+After you disconnect a VPN, its table (`nh_ovpn`, `nh_vless`, or `nh_ac`) no longer exists:
+
+```bash
+sudo nft list tables
+```
+
+## Known limitations
+
+Neither app supports screen readers.
+
+**Apps**
+
+- Heaps has no kill switch: when a VPN drops, its apps connect directly.
+- In two cases, apps can connect directly although Heaps shows their VPN as connected: after OpenVPN has reconnected by itself, and after you sign out and in while a VPN is on. Turn the VPN off and on again.
+- The names that apps look up do not go through their VPN: your computer's resolver asks for them directly, so your network can see them. This does not apply to listed [sites](#sites), or to an app that uses its own DNS over HTTPS, which in turn bypasses the site list.
+- Heaps does not route IPv6. While a VPN is connected, IPv6 is blocked for its apps, and they use IPv4.
+- Snaps and Chromium-based apps are routed a moment after they start, so their first connections can be direct. This also requires the desktop or terminal app to be running; the panel icon is enough.
+- In a terminal window that Heaps opens, only the first shell uses the VPN. New tabs do not.
+- An app whose process name differs from its command appears as stopped while it runs outside Heaps.
+
+**Sites**
+
+- Containers, virtual machines, and programs with their own DNS settings bypass the list.
+- The list applies to all users of the computer.
+- `ping` gets its answer from your computer, not from the site.
+
+**VPN types**
+
+- AnyConnect: public sites on its list do not load through it, and company host names resolve only for listed sites. Logins that need a browser or a client certificate are not supported.
+- Heaps shows other VPN clients but never stops them. Cisco's own client can block Heaps with its firewall.

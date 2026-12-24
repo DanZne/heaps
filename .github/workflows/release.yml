@@ -1,0 +1,19 @@
+# After a release is published or deleted, puts the newest version on the page.
+# It starts website.yml on master and does not deploy itself: a release runs on
+# its tag, and by default only the main branch may deploy to GitHub Pages.
+name: Release
+
+on:
+  release:
+    types: [released, deleted]
+
+permissions:
+  actions: write
+
+jobs:
+  website:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh workflow run website.yml --ref master --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
