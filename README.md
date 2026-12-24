@@ -1,6 +1,6 @@
 # Heaps
 
-Heaps is a per-app and per-site VPN router for Linux. It sends the apps and sites you choose through **OpenVPN**, **VLESS**, or **Cisco AnyConnect**; everything else on your computer connects as usual. You can run several VPNs at once.
+Heaps is a per-app and per-site VPN router for Linux. It sends the apps and sites you choose through **OpenVPN**, **VLESS**, **Cisco AnyConnect**, or **FortiVPN**; everything else on your computer connects as usual. You can run several VPNs at once.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="website/assets/vpns-dark.webp">
@@ -17,7 +17,7 @@ It also keeps the model list and API key in [OpenCode](https://opencode.ai)'s `o
 - Linux with systemd and cgroup v2
 - A Wayland desktop, for the desktop app
 - `nft` (nftables), `ip` (iproute2), and `pkexec`
-- `openvpn` for OpenVPN, `openconnect` for AnyConnect; VLESS needs nothing extra
+- `openvpn` for OpenVPN, `openconnect` for AnyConnect and FortiVPN; VLESS needs nothing extra
 - `systemd-resolved` for per-site routing (the default on Ubuntu and Fedora, not on Debian)
 
 ## Install
