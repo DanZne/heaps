@@ -77,6 +77,8 @@ To add sites, open the VPN's page and click **Add sites**. Enter one site per li
 
 - Only the host name counts: `https://jira.example.com/browse/1` becomes `jira.example.com`.
 - Subdomains are included. If two entries match, the more specific one wins.
+- A pattern covers many names at once. `*` stands for any letters, digits, and hyphens inside one part of a name, and `(com|co|tech)` for one of the alternatives. For example, `example.(com|co|tech)` covers `example.com`, `f.example.co`, and `ai.example.tech`, and `ai-*.example.com` covers `ai-1.example.com` and `ai-test.example.com`.
+- A pattern must end in a fixed domain, so `example.*` does not work: list the endings instead. Other names under that domain, such as `www.example.com` for `ai-*.example.com`, still connect directly, but get only their IPv4 address.
 - To move a site, drag it to another VPN on the **VPNs** page. Dropping it on **No VPN** takes it off the list, and each app then uses its own route for it. A VPN shows its first three sites there, or only their number in little space; move the others on the VPN's page.
 - A site belongs to at most one VPN, and a VPN has at most 200 sites. An IP address cannot be a site.
 - Some sites load content from other domains, as YouTube does from `googlevideo.com`. Heaps suggests the ones it knows. To find others, [inspect the app's connections](#inspect-connections).
