@@ -20,29 +20,86 @@ concurrency:
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           sparse-checkout: website
           persist-credentials: false
-      - run: |
-          mkdir _site
-          cp -r website/index.html website/style.css website/main.js website/assets _site/
+      - shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p _site
+          cp -R website/index.html website/style.css website/main.js website/assets _site/
           # A new address for each version, so that no browser shows a new page
           # with the styles it still has from the last one.
           sed -i -E "s/(style\.css|main\.js)\"/\1?v=${GITHUB_SHA::8}\"/" _site/index.html
-          grep -c "?v=${GITHUB_SHA::8}" _site/index.html | grep -qx 2
-          gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '{version: (.tag_name | ltrimstr("v"))}' > _site/version.json
-          cat _site/version.json
+          grep -qx 2 <<< "$(grep -c "?v=${GITHUB_SHA::8}" _site/index.html)"
+
+          release_json=$(mktemp)
+          err_log=$(mktemp)
+          trap 'rm -f "$release_json" "$err_log"' EXIT
+
+          api_ok=false
+          not_found=false
+          rc=0
+          for attempt in 1 2 3; do
+            if gh api "repos/$GITHUB_REPOSITORY/releases/latest" >"$release_json" 2>"$err_log"; then
+              api_ok=true
+              break
+            else
+              rc=$?
+            fi
+            if grep -qE '\(HTTP 404\)|HTTP/[0-9.]+ 404' "$err_log" || jq -e '.status == "404"' "$release_json" >/dev/null 2>&1; then
+              not_found=true
+              break
+            fi
+            if (( attempt < 3 )); then
+              delay=$(( attempt * 2 ))
+              echo "::warning::gh api failed (attempt ${attempt}/3, exit ${rc}); retrying in ${delay}s" >&2
+              sleep "$delay"
+            fi
+          done
+
+          if [[ "$api_ok" == true ]]; then
+            tag=$(jq -er '.tag_name | strings' "$release_json")
+            if [[ ! "$tag" =~ ^v[0-9]+(\.[0-9]+)+$ ]]; then
+              echo "::error::Invalid latest release tag_name: '$tag' (expected vX.Y[.Z])" >&2
+              exit 1
+            fi
+            v=${tag#v}
+            missing=$(jq -r --arg v "$v" '
+              ([.assets[]?.name | strings]) as $names |
+              ["heaps_\($v)_amd64.deb", "Heaps-\($v)-x86_64.AppImage", "SHA256SUMS"] |
+              map(select(. as $req | ($names | index($req)) == null)) |
+              join(", ")
+            ' "$release_json")
+            if [[ -n "$missing" ]]; then
+              present=$(jq -r '([.assets[]?.name | strings]) | if length == 0 then "(none)" else join(", ") end' "$release_json")
+              echo "::error::Latest release v${v} is missing required assets: ${missing} (present: ${present})" >&2
+              exit 1
+            fi
+            jq -nc --arg v "$v" '{version: $v}' > _site/version.json
+            cat _site/version.json
+          elif [[ "$not_found" == true ]]; then
+            echo "::notice::No published release found for $GITHUB_REPOSITORY (HTTP 404); skipping _site/version.json"
+          else
+            cat "$err_log" >&2
+            if [[ -s "$release_json" ]]; then
+              cat "$release_json" >&2
+              echo >&2
+            fi
+            exit "$rc"
+          fi
         env:
           GH_TOKEN: ${{ github.token }}
-      - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
         with:
           path: _site
       - id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
