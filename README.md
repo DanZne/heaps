@@ -18,27 +18,31 @@ It also keeps the model list and API key in [OpenCode](https://opencode.ai)'s `o
 - A Wayland desktop, for the desktop app
 - `nft` (nftables), `ip` (iproute2), and `pkexec`
 - `openvpn` for OpenVPN, `openconnect` for AnyConnect and FortiVPN; VLESS needs nothing extra
-- `systemd-resolved` for per-site routing (the default on Ubuntu and Fedora, not on Debian)
+- `systemd-resolved` for per-site routing (the default on Ubuntu and Fedora). Stock Debian 12 and newer omit `systemd-resolved` by default: per-app routing works without it, while per-site routing requires installing `systemd-resolved` (installing it takes over `/etc/resolv.conf`)
+
+> [!NOTE]
+> Heaps runs a root daemon (`nhd`) to configure routing and stores saved VPN credentials and API keys in plaintext under `~/.config/heaps/`. See [SECURITY.md](SECURITY.md) for the security boundaries.
 
 ## Install
 
-Download a package for 64-bit Intel or AMD from the [releases page](https://github.com/DanZne/heaps/releases).
+Download a package for 64-bit Intel or AMD and `SHA256SUMS` from the [releases page](https://github.com/DanZne/heaps/releases). Replace `<version>` with the version you downloaded (for example, `5.4.1`) and verify the checksum before installing or running.
 
 **Ubuntu 22.04, Debian 12, or newer.** The `.deb` installs its dependencies and adds Heaps to your app menu:
 
 ```bash
-sudo apt install ./heaps_*_amd64.deb
+grep -F "heaps_<version>_amd64.deb" SHA256SUMS | sha256sum -c - &&
+sudo apt install ./heaps_<version>_amd64.deb
 ```
 
-**Other distributions.** Install the [requirements](#requirements), then make the AppImage executable and run it. `--install` adds it to your app menu.
-
-```bash
-chmod +x Heaps-*-x86_64.AppImage
-```
+**Other distributions.** Install the [requirements](#requirements), verify the checksum, then make the AppImage executable and run it. `--install` adds it to your app menu.
 
 ```bash
-./Heaps-*-x86_64.AppImage
+grep -F "Heaps-<version>-x86_64.AppImage" SHA256SUMS | sha256sum -c - &&
+chmod +x Heaps-<version>-x86_64.AppImage &&
+./Heaps-<version>-x86_64.AppImage
 ```
+
+The AppImage bundles `libfuse` statically (it does not need host `libfuse2`), but mounting requires setuid `fusermount`. On `fuse3`-only or sandboxed hosts without `fusermount`, run it with `APPIMAGE_EXTRACT_AND_RUN=1 ./Heaps-<version>-x86_64.AppImage` or unpack it with `--appimage-extract`.
 
 ## Quick start
 
@@ -50,9 +54,9 @@ To look around without a VPN or a daemon, run `heaps --demo`. It uses made-up da
 
 ## Documentation
 
-The [user guide](docs/user-guide.md) covers the desktop and terminal apps, configuration files, troubleshooting, and known limitations.
+The [website](https://danzne.github.io/heaps/) includes an interactive demo; the [user guide](docs/user-guide.md) covers the desktop and terminal apps, configuration files, [uninstalling](docs/user-guide.md#uninstall), troubleshooting, and known limitations.
 
-To report a problem, [open an issue](https://github.com/DanZne/heaps/issues). Never include passwords, keys, or links from your configuration.
+To report a non-security bug, [open an issue](https://github.com/DanZne/heaps/issues). To report a security vulnerability, follow [SECURITY.md](SECURITY.md). Never include passwords, API keys, TOTP secrets, VPN configs, or links in public issues.
 
 ## License
 

@@ -1,19 +1,29 @@
-# After a release is published or deleted, puts the newest version on the page.
-# It starts website.yml on master and does not deploy itself: a release runs on
-# its tag, and by default only the main branch may deploy to GitHub Pages.
+# After a release is published, edited, unpublished, or deleted, puts the newest
+# version on the page. It starts website.yml on master and does not deploy
+# itself: a release runs on its tag, and by default only the main branch may
+# deploy to GitHub Pages.
 name: Release
 
 on:
   release:
-    types: [released, deleted]
+    types: [released, unpublished, deleted, edited]
 
 permissions:
   actions: write
 
+concurrency:
+  group: release-website-dispatch-${{ (github.event.action == 'edited' && (github.event.release.draft || github.event.release.prerelease)) && github.run_id || 'active' }}
+  cancel-in-progress: true
+
 jobs:
   website:
-    runs-on: ubuntu-latest
+    if: ${{ !(github.event.action == 'edited' && (github.event.release.draft || github.event.release.prerelease)) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
     steps:
-      - run: gh workflow run website.yml --ref master --repo "$GITHUB_REPOSITORY"
+      - shell: bash
+        run: |
+          set -euo pipefail
+          gh workflow run website.yml --ref master --repo "$GITHUB_REPOSITORY"
         env:
           GH_TOKEN: ${{ github.token }}

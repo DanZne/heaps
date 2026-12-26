@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <title>Heaps for Linux</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Heaps sends the apps and sites you choose through OpenVPN, VLESS, Cisco AnyConnect, or FortiVPN. Everything else on your Linux computer connects as usual.">
@@ -13,10 +15,12 @@
 <meta property="og:url" content="https://danzne.github.io/heaps/">
 <link rel="canonical" href="https://danzne.github.io/heaps/">
 <link rel="icon" href="assets/heaps.svg" type="image/svg+xml">
+<link rel="preload" href="assets/Geist-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/Geist-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<!-- The icons of the desktop app, from internal/gui/draw.go. -->
+<!-- The icons of the desktop app. -->
 <svg hidden>
   <symbol id="i-vpns" viewBox="0 0 24 24"><path d="M3.5 11.5L12 4l8.5 7.5M6 9.5V20h12V9.5M10 20v-6h4v6"/></symbol>
   <symbol id="i-apps" viewBox="0 0 24 24"><path d="M4 4h6.5v6.5h-6.5zM13.5 4h6.5v6.5h-6.5zM4 13.5h6.5v6.5h-6.5zM13.5 13.5h6.5v6.5h-6.5z"/></symbol>
@@ -111,7 +115,7 @@
           <source media="(max-width:700px) and (prefers-color-scheme:dark)" srcset="assets/connections-small-dark.webp" width="1280" height="1520">
           <source media="(max-width:700px)" srcset="assets/connections-small-light.webp" width="1280" height="1520">
           <source media="(prefers-color-scheme:dark)" srcset="assets/connections-dark.webp">
-          <img src="assets/connections-light.webp" width="1600" height="1240" loading="lazy" alt="The connections of Firefox. Most go through Work VPN; two are marked Direct.">
+          <img src="assets/connections-light.webp" width="1600" height="1240" loading="lazy" decoding="async" fetchpriority="low" alt="The connections of Firefox. Most go through Work VPN; two are marked Direct.">
         </picture>
       </div>
       <div class="panel" id="panel-configs" data-note="The configs of a VLESS subscription, by country and speed. Choose one, and the VPN reconnects through it.">
@@ -119,7 +123,7 @@
           <source media="(max-width:700px) and (prefers-color-scheme:dark)" srcset="assets/configs-small-dark.webp" width="1280" height="1520">
           <source media="(max-width:700px)" srcset="assets/configs-small-light.webp" width="1280" height="1520">
           <source media="(prefers-color-scheme:dark)" srcset="assets/configs-dark.webp">
-          <img src="assets/configs-light.webp" width="1600" height="1240" loading="lazy" alt="The page of a VLESS VPN with its configs grouped by country, each with its ping.">
+          <img src="assets/configs-light.webp" width="1600" height="1240" loading="lazy" decoding="async" fetchpriority="low" alt="The page of a VLESS VPN with its configs grouped by country, each with its ping.">
         </picture>
       </div>
       <div class="panel" id="panel-reload" data-note="A VPN can look connected and carry nothing. Name a site that should answer, and Heaps reconnects when it stops.">
@@ -127,7 +131,7 @@
           <source media="(max-width:700px) and (prefers-color-scheme:dark)" srcset="assets/reload-small-dark.webp" width="1280" height="1520">
           <source media="(max-width:700px)" srcset="assets/reload-small-light.webp" width="1280" height="1520">
           <source media="(prefers-color-scheme:dark)" srcset="assets/reload-dark.webp">
-          <img src="assets/reload-light.webp" width="1600" height="1240" loading="lazy" alt="The page of an OpenVPN VPN. Auto reload is on and tests example.com, with a limit of 5 minutes.">
+          <img src="assets/reload-light.webp" width="1600" height="1240" loading="lazy" decoding="async" fetchpriority="low" alt="The page of an OpenVPN VPN. Auto reload is on and tests example.com, with a limit of 5 minutes.">
         </picture>
       </div>
     </div>
@@ -146,15 +150,23 @@
       <button role="tab" id="tab-appimage" aria-controls="appimage">Other Linux</button>
     </div>
     <div class="steps" id="deb">
-      <a class="button" data-file="heaps_{v}_amd64.deb" href="https://github.com/DanZne/heaps/releases/latest">Download the .deb</a>
-      <div class="command"><pre tabindex="0"><code>sudo apt install ./heaps_*_amd64.deb</code></pre></div>
-      <p>Run this where you saved the file, then open Heaps from your app menu. For Ubuntu 22.04, Debian 12, or newer.</p>
+      <div class="downloads">
+        <a class="button" data-file="heaps_{v}_amd64.deb" href="https://github.com/DanZne/heaps/releases/latest">Download the .deb</a>
+        <a class="button secondary" data-file="SHA256SUMS" href="https://github.com/DanZne/heaps/releases/latest">SHA256SUMS</a>
+      </div>
+      <div class="command"><pre tabindex="0"><code data-template="grep -F &quot;heaps_{v}_amd64.deb&quot; SHA256SUMS | sha256sum -c - &amp;&amp;&#10;sudo apt install ./heaps_{v}_amd64.deb">grep -F "heaps_VERSION_amd64.deb" SHA256SUMS | sha256sum -c - &amp;&amp;
+sudo apt install ./heaps_VERSION_amd64.deb</code></pre></div>
+      <p>Save both files to the same folder, verify the checksum, and install. Heaps runs a root daemon (<code>nhd</code>) to manage routing. For Ubuntu 22.04, Debian 12, or newer. On Debian 12+, per-app routing works out of the box; per-site routing requires <code>systemd-resolved</code>.</p>
     </div>
     <div class="steps" id="appimage">
-      <a class="button" data-file="Heaps-{v}-x86_64.AppImage" href="https://github.com/DanZne/heaps/releases/latest">Download the AppImage</a>
-      <div class="command"><pre tabindex="0"><code>chmod +x Heaps-*-x86_64.AppImage
-./Heaps-*-x86_64.AppImage --install</code></pre></div>
-      <p>This adds Heaps to your app menu. First install <code>nftables</code>, <code>iproute2</code>, <code>pkexec</code>, and <code>openvpn</code> or <code>openconnect</code>.</p>
+      <div class="downloads">
+        <a class="button" data-file="Heaps-{v}-x86_64.AppImage" href="https://github.com/DanZne/heaps/releases/latest">Download the AppImage</a>
+        <a class="button secondary" data-file="SHA256SUMS" href="https://github.com/DanZne/heaps/releases/latest">SHA256SUMS</a>
+      </div>
+      <div class="command"><pre tabindex="0"><code data-template="grep -F &quot;Heaps-{v}-x86_64.AppImage&quot; SHA256SUMS | sha256sum -c - &amp;&amp;&#10;chmod +x Heaps-{v}-x86_64.AppImage &amp;&amp;&#10;./Heaps-{v}-x86_64.AppImage --install">grep -F "Heaps-VERSION-x86_64.AppImage" SHA256SUMS | sha256sum -c - &amp;&amp;
+chmod +x Heaps-VERSION-x86_64.AppImage &amp;&amp;
+./Heaps-VERSION-x86_64.AppImage --install</code></pre></div>
+      <p>Save both files to the same folder, verify the checksum, and install to your app menu. Heaps runs a root daemon (<code>nhd</code>) via <code>pkexec</code>. First install <code>nftables</code>, <code>iproute2</code>, <code>pkexec</code>, and <code>openvpn</code> or <code>openconnect</code>. On <code>fuse3</code>-only hosts without <code>fusermount</code>, run with <code>APPIMAGE_EXTRACT_AND_RUN=1</code>.</p>
     </div>
     <p class="warning"><svg viewBox="0 0 20 18" aria-hidden="true"><path d="M10 0l10 18H0z"/></svg><span><b>No kill switch for apps.</b> If a VPN drops, its apps connect directly. <a href="#limitations">Known limitations</a></span></p>
   </section>
@@ -179,19 +191,23 @@
 <section class="wrap limitations" id="limitations" aria-labelledby="limitations-title">
   <h2 id="limitations-title">Known limitations</h2>
   <dl class="group">
-    <div><dt>No kill switch for apps</dt><dd>When a VPN drops, its apps connect directly until it is back or you stop them. Do not rely on Heaps where a leak would put you at risk. Sites are blocked instead.</dd></div>
-    <div><dt>IPv6 and DNS</dt><dd>IPv6 is blocked for apps in a VPN; they use IPv4. The names that apps look up do not go through their VPN.</dd></div>
+    <div><dt>No kill switch for apps</dt><dd>When a VPN drops or auto-reload reconnects, its apps connect directly until it is back or you stop them. Do not rely on Heaps where a leak would put you at risk. Sites are blocked instead.</dd></div>
+    <div><dt>Silent direct fallback</dt><dd>Apps can connect directly even while Heaps still shows Connected — after OpenVPN reconnects on its own, or after you log out and back in. Turn the VPN off and on again to restore routing.</dd></div>
+    <div><dt>IPv6, DNS, and Secure DNS</dt><dd>IPv6 is blocked for apps in a VPN; they use IPv4. App DNS lookups use your host resolver instead of the VPN, and browser DNS over HTTPS (Secure DNS) bypasses per-site lists.</dd></div>
     <div><dt>Snaps and Chromium-based apps</dt><dd>Snaps and apps like Chrome and Signal are routed a moment after they start, so their first connections can be direct.</dd></div>
-    <div><dt>AnyConnect and FortiVPN</dt><dd>Only your company’s networks go through them. Logins that need a browser or a client certificate are not supported.</dd></div>
+    <div><dt>AnyConnect, FortiVPN, and VLESS logs</dt><dd>AnyConnect and FortiVPN carry only your company’s networks; logins needing a browser or client certificate are not supported. VLESS writes destination addresses to the daemon’s <code>journald</code> log.</dd></div>
+    <div><dt>Root daemon and closed source</dt><dd>Heaps distributes closed-source binaries (all rights reserved) and runs a root daemon (<code>nhd</code>) to manage routing. Saved VPN credentials are stored on disk under <code>~/.config/heaps/</code>.</dd></div>
+    <div><dt>OpenCode models and update check</dt><dd>The optional Models feature writes API keys (and provider models when started with <code>--models-write</code>) into OpenCode’s <code>opencode.json</code> (keeping backups alongside it). On startup, Heaps checks GitHub Pages for a newer version (can be turned off in Settings).</dd></div>
+    <div><dt>Accessibility and platform</dt><dd>Neither the desktop nor terminal app supports screen readers. Per-site routing requires <code>systemd-resolved</code>, which is not installed by default on Debian 12+.</dd></div>
   </dl>
   <p><a href="https://github.com/DanZne/heaps/blob/master/docs/user-guide.md#known-limitations">All known limitations</a></p>
 </section>
 </main>
 
 <footer class="wrap">
-  <p>For Linux with systemd, cgroup v2, and Wayland, on 64-bit Intel and AMD</p>
-  <nav aria-label="Footer"><a href="https://github.com/DanZne/heaps/blob/master/docs/user-guide.md">Guide</a> <a href="https://github.com/DanZne/heaps/issues">Report a problem</a></nav>
+  <p>Closed-source binaries, all rights reserved. For Linux with systemd, cgroup v2, and Wayland, on 64-bit Intel and AMD.</p>
+  <nav aria-label="Footer"><a href="https://github.com/DanZne/heaps/blob/master/docs/user-guide.md">Guide</a> <a href="https://github.com/DanZne/heaps/blob/master/SECURITY.md">Security</a> <a href="https://github.com/DanZne/heaps/issues">Report a problem</a></nav>
 </footer>
-<script src="main.js"></script>
+<script src="main.js" defer></script>
 </body>
 </html>
