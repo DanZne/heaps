@@ -39,13 +39,16 @@ tabs(document.getElementById('tabs'), (panel, on) => {
 tabs(document.getElementById('systems'), (panel, on) => { panel.hidden = !on; });
 
 // version.json is written when the page is published (website.yml). With it
-// the buttons download the file itself.
+// the buttons download the file itself and the commands use that version.
 fetch('version.json').then(r => r.ok ? r.json() : null).then(json => {
   const v = json?.version;
-  if (!/^\d+(\.\d+)+$/.test(v)) return;
+  if (typeof v !== 'string' || !/^\d+(\.\d+)+$/.test(v)) return;
   document.getElementById('version').textContent = `v${v}`;
   for (const a of document.querySelectorAll('[data-file]')) {
-    a.href = `https://github.com/DanZne/heaps/releases/download/v${v}/${a.dataset.file.replace('{v}', v)}`;
+    a.href = `https://github.com/DanZne/heaps/releases/download/v${v}/${a.dataset.file.replaceAll('{v}', v)}`;
+  }
+  for (const code of document.querySelectorAll('code[data-template]')) {
+    code.textContent = code.dataset.template.replaceAll('{v}', v);
   }
 }).catch(() => {});
 
@@ -94,7 +97,8 @@ fetch('version.json').then(r => r.ok ? r.json() : null).then(json => {
     const on = lane.classList.toggle('on');
     lane.querySelector('.switch').setAttribute('aria-checked', on);
     lane.querySelector('.state').textContent = on ? 'Connected' : 'Disconnected';
-    document.querySelector(`.rail [data-for=${lane.dataset.id}] .mark`).classList.toggle('on', on);
+    const id = globalThis.CSS?.escape ? CSS.escape(lane.dataset.id) : lane.dataset.id.replace(/["\\]/g, '\\$&');
+    document.querySelector(`.rail [data-for="${id}"] .mark`)?.classList.toggle('on', on);
     const vpns = lanes.filter(l => !isDirect(l));
     document.getElementById('count').textContent = `${vpns.filter(isOn).length} of ${vpns.length} connected`;
     const running = [...lane.querySelectorAll('.app:not(.stopped)')].map(appName);
@@ -120,27 +124,61 @@ fetch('version.json').then(r => r.ok ? r.json() : null).then(json => {
     app.addEventListener('pointerdown', down => {
       if (down.pointerType !== 'mouse' || down.button) return;
       const moves = new AbortController();
-      let over;
-      const mark = lane => { over = lane; lanes.forEach(l => l.classList.toggle('over', l === lane)); };
-      const on = (type, fn) => addEventListener(type, fn, { signal: moves.signal });
+      let over, rects, frame = 0, dx = 0, dy = 0;
+      const measure = () => {
+        rects = lanes.map(lane => {
+          const { left, right, top, bottom } = lane.getBoundingClientRect();
+          return { lane, left, right, top, bottom };
+        });
+      };
+      const mark = lane => {
+        if (lane === over) return;
+        over?.classList.remove('over');
+        lane?.classList.add('over');
+        over = lane;
+      };
+      const on = (type, fn, opts) => addEventListener(type, fn, { ...opts, signal: moves.signal });
       const end = () => {
         moves.abort();
+        if (frame) { cancelAnimationFrame(frame); frame = 0; }
+        if (app.hasPointerCapture?.(down.pointerId)) app.releasePointerCapture(down.pointerId);
         mark();
         app.classList.remove('drag');
         app.style.transform = '';
       };
+      on('scroll', () => { rects = null; }, { passive: true });
       on('pointermove', e => {
+        if (e.pointerId !== down.pointerId) return;
+        if (e.buttons !== undefined && !(e.buttons & 1)) { end(); return; }
         const x = e.clientX - down.clientX, y = e.clientY - down.clientY;
         if (!app.classList.contains('drag')) {
           if (Math.hypot(x, y) < 6) return;
           pick(app);
           app.classList.add('drag');
+          measure();
+          try { app.setPointerCapture(down.pointerId); } catch {}
         }
-        app.style.transform = `translate(${x}px,${y}px)`;
-        mark(lanes.find(l => { const r = l.getBoundingClientRect(); return e.clientY >= r.top && e.clientY < r.bottom; }));
+        dx = x; dy = y;
+        if (!frame) frame = requestAnimationFrame(() => {
+          frame = 0;
+          app.style.transform = `translate(${dx}px,${dy}px)`;
+        });
+        if (!rects) measure();
+        mark(rects.find(r =>
+          e.clientX >= r.left && e.clientX < r.right &&
+          e.clientY >= r.top && e.clientY < r.bottom
+        )?.lane);
       });
-      on('pointerup', () => { const to = over; end(); if (to) move(app, to); });
+      on('pointerup', e => {
+        if (e.pointerId !== down.pointerId) return;
+        const to = over;
+        end();
+        if (to) move(app, to);
+      });
       on('pointercancel', end);
+      on('blur', end);
+      on('keydown', e => { if (e.key === 'Escape') { if (app.classList.contains('drag')) e.preventDefault(); end(); } });
+      app.addEventListener('lostpointercapture', end, { signal: moves.signal });
     });
   }
 
@@ -151,16 +189,19 @@ fetch('version.json').then(r => r.ok ? r.json() : null).then(json => {
 // A Copy button beside each command.
 for (const box of document.querySelectorAll('.command')) {
   const button = document.createElement('button');
+  button.type = 'button';
   button.textContent = 'Copy';
+  let timer;
   button.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(box.querySelector('code').textContent);
       button.textContent = 'Copied';
     } catch {
-      getSelection().selectAllChildren(box.querySelector('code'));
+      getSelection()?.selectAllChildren(box.querySelector('code'));
       button.textContent = 'Selected';
     }
-    setTimeout(() => { button.textContent = 'Copy'; }, 2000);
+    clearTimeout(timer);
+    timer = setTimeout(() => { button.textContent = 'Copy'; }, 2000);
   });
   box.append(button);
 }
