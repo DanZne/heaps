@@ -10,7 +10,20 @@ Heaps consists of three programs:
 
 Closing the desktop or terminal app leaves your VPNs and apps running. The desktop app stays in the [panel](#panel-icon).
 
-The commands below use the names that the `.deb` installs. With the AppImage, use `./Heaps-*-x86_64.AppImage` for `heaps` and `./Heaps-*-x86_64.AppImage nh` for `nh`.
+The commands below use the names that the `.deb` installs. With the AppImage, use `./Heaps-<version>-x86_64.AppImage` for `heaps` and `./Heaps-<version>-x86_64.AppImage nh` for `nh`.
+
+## Install and verify
+
+Download `SHA256SUMS` alongside `heaps_<version>_amd64.deb` or `Heaps-<version>-x86_64.AppImage` from the [releases page](https://github.com/DanZne/heaps/releases), and verify the exact file before installing or running it (replace `<filename>` with the downloaded `.deb` or AppImage name):
+
+```bash
+grep -F "<filename>" SHA256SUMS | sha256sum -c -
+```
+
+Filtering `SHA256SUMS` to the target filename prevents a stale `SHA256SUMS` in `~/Downloads` from silently verifying an older file. Always pass the exact versioned filename (not wildcards such as `*`) to `apt install` or when running the AppImage. Current releases are not cryptographically signed; `SHA256SUMS` verifies that your download matches the published release file.
+
+- **Debian 12 and newer:** Stock Debian omits `systemd-resolved` by default. Per-app routing works without it, while per-site routing ([Sites](#sites)) requires installing `systemd-resolved`. Installing `systemd-resolved` takes over `/etc/resolv.conf`.
+- **AppImage and FUSE:** The AppImage bundles `libfuse` statically (it does not need host `libfuse2`), but mounting still requires setuid `fusermount`. On `fuse3`-only or sandboxed hosts without `fusermount`, run it without mounting using `APPIMAGE_EXTRACT_AND_RUN=1 ./Heaps-<version>-x86_64.AppImage`, or unpack it with `./Heaps-<version>-x86_64.AppImage --appimage-extract`.
 
 ## Desktop app
 
@@ -115,7 +128,7 @@ Choose **Show connections** in an app's menu, or click the eye button on its car
 
 The desktop and terminal apps check once at startup whether a newer version exists. The request goes to GitHub Pages and contains no identifier. Heaps never installs an update itself. To turn the check off, use **Check for updates** in **Settings**.
 
-To update, install the new package, stop everything with the power button, and start Heaps again. Until then, the old daemon keeps running.
+To update, verify `SHA256SUMS` for the new package, install it, stop everything with the power button, and start Heaps again. Until then, the old daemon keeps running.
 
 Do not return to a version that lacks a VPN type you use: it cannot open your configuration.
 
@@ -123,7 +136,8 @@ Do not return to a version that lacks a VPN type you use: it cannot open your co
 
 FortiVPN is the SSL VPN of a Fortinet FortiGate. Both types sign in to a company server with your user name and password, and carry only the company's networks.
 
-- **One-time code:** Heaps asks for it when you connect. If you save the authenticator's `otpauth://` link, Heaps fills in the code, and asks you only if the server refuses it. That is convenient but keeps both factors on one computer.
+- **One-time code:** Heaps asks for it when you connect. If you save the authenticator's `otpauth://` link (`totp.txt`) alongside your password (`pass.txt`), Heaps fills in the code and asks you only if the server refuses it. Both files are stored in plaintext under `~/.config/heaps/`, which collapses two-factor authentication into a single factor on disk.
+- **Corporate VPN policy:** Before connecting a company AnyConnect or FortiVPN account through Heaps, check your organization's IT and MFA rules on third-party clients and credential storage. If [auto reload](#auto-reload) is enabled with saved credentials, repeated retries after a password change can trigger account lockouts.
 - **Realm** (FortiVPN): add it to the host, as in `vpn.example.com/staff`.
 - **Login group** (AnyConnect): if the server has several, set `authgroup` in `anyconnect.json`.
 
@@ -137,8 +151,8 @@ A server whose certificate no public authority has signed always fails. The mess
 
 Set the models URL and your API keys in **Settings**. Heaps loads the models through a connected VPN of any type except VLESS. If your server does not answer over AnyConnect, use OpenVPN.
 
-- **API key:** choosing a key writes it to `~/.config/opencode/opencode.json`.
-- **Model list:** Heaps writes it only if the daemon runs with `--models-write`. `scripts/run.sh` sets that option; the desktop app sets it only if you start it with `heaps --models-write`. Otherwise the daemon only logs what it would change.
+- **API key:** choosing a key writes it to `~/.config/opencode/opencode.json` (see [Configuration files](#configuration-files) for the `.nh-backup` and `.nh-orig` backups Heaps keeps beside it).
+- **Model list:** Heaps writes it only if the daemon runs with `--models-write`. Start the desktop app with `heaps --models-write` (or start the daemon directly with `sudo nhd --models-write`) to enable writing; otherwise the daemon only logs what it would change.
 
 A model marked **slow** works but took more than 10 seconds to answer.
 
@@ -203,7 +217,7 @@ The desktop app starts the daemon for you. To start it yourself, run `sudo nhd`.
 Heaps keeps its configuration in `~/.config/heaps`. You rarely need to edit it.
 
 > [!CAUTION]
-> This directory contains your passwords and keys. Never share it.
+> This directory stores your VPN passwords, passphrases, `otpauth://` TOTP secrets, and API keys in plaintext on disk (not in an OS keyring). Never share it.
 
 ```
 ~/.config/heaps/
@@ -227,20 +241,45 @@ Heaps also writes these files:
 | `~/.local/share/applications/heaps.desktop` | The app menu entry that `--install` writes. Delete it when you replace the AppImage with the `.deb`, or the menu may show Heaps twice |
 | `~/.config/autostart/heaps.desktop` | Opens the desktop app at login, see [Open at startup](#open-at-startup) |
 | `~/.cache/heaps/` | Site icons |
-| `~/.config/opencode/opencode.json` | See [Models and API keys](#models-and-api-keys). Heaps keeps two backups beside it, `.nh-backup` and `.nh-orig`, which can contain an API key |
+| `~/.config/opencode/opencode.json` | See [Models and API keys](#models-and-api-keys). Heaps keeps `.nh-backup` and `.nh-orig` beside it, which retain any API keys from `opencode.json` in plaintext until deleted |
 
 Versions before 0.5.0 used `~/.heaps`. Heaps moves that directory the first time it starts while the daemon is stopped.
+
+## Uninstall
+
+1. **Stop your VPNs and the daemon first.** Click the power button in the desktop app (or **Shut down…** in the panel menu), or run `nh --stop-all`. If the apps are not running, stop the daemon with `sudo systemctl stop heaps-daemon` (or stop `nhd` directly if you started it manually). Stopping cleanly before removing the package lets Heaps remove its `nftables` rules and `systemd-resolved` site routes; you can confirm nothing remains with `sudo nft list tables` (see [Check that a VPN left nothing behind](#check-that-a-vpn-left-nothing-behind)).
+2. **Remove Heaps:**
+   - **`.deb` package:**
+     ```bash
+     sudo apt remove heaps
+     ```
+   - **AppImage:** delete your `Heaps-<version>-x86_64.AppImage` file, and remove the app menu entry if you used `--install`:
+     ```bash
+     rm -f ~/.local/share/applications/heaps.desktop
+     ```
+3. **Remove the GNOME extension (optional).** If you installed the GNOME panel menu, uninstall it:
+   ```bash
+   gnome-extensions uninstall heaps@danzne.github.io
+   ```
+4. **Delete leftover config, autostart, cache, and secret files.** Removing the package or AppImage leaves your user files behind. To wipe saved plaintext credentials, TOTP secrets, API keys, startup entries, and caches cleanly, delete the paths that exist on your machine:
+   - `~/.config/heaps/` — VPN profiles, assigned apps and sites, saved passwords (`auth.txt`, `pass.txt`), TOTP secrets (`totp.txt`), and API keys (`keys.json`)
+   - `~/.config/net-handler/` — app UI state (`state.json`)
+   - `~/.config/autostart/heaps.desktop` — login startup entry created when **Open at startup** is enabled (applies to both `.deb` and AppImage)
+   - `~/.cache/heaps/` — cached site icons
+   - `~/.heaps` — legacy configuration directory from versions before 0.5.0, if still present
+   - `~/.config/opencode/opencode.json.nh-backup` and `~/.config/opencode/opencode.json.nh-orig` — OpenCode backup files (leave `opencode.json` itself if you still use OpenCode)
 
 ## Troubleshooting
 
 ### Read the logs
 
-In the desktop app, open **Settings > Open logs**. If the daemon does not start, read its log directly:
+In the desktop app, open **Settings > Open logs**. If the daemon does not start, read its log from systemd:
 
-| Daemon started by | Log |
-|---|---|
-| Desktop app | `journalctl -u heaps-daemon` |
-| `scripts/run.sh` | `~/.local/state/net-handler/nhd.log` |
+```bash
+journalctl -u heaps-daemon
+```
+
+If you started the daemon manually with `sudo nhd`, its output goes directly to that terminal.
 
 ### Check an app's route
 
