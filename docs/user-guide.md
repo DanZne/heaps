@@ -64,6 +64,8 @@ Heaps finds apps through your app menu. An app belongs to at most one VPN; an ap
 
 A running app keeps its connection until it restarts, so Heaps offers a restart when you move an app to another VPN.
 
+An app on AnyConnect or FortiVPN uses the VPN only for your company's networks, the ones its server names. Public sites open directly, so a check of your IP shows your usual connection. Company servers do not pass public traffic on.
+
 Two options in **Settings** link apps to their VPN. Both are off by default:
 
 - **Reopen my last apps** opens the apps you last used with a VPN when it connects.
