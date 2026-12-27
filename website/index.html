@@ -80,10 +80,9 @@
     </div>
     <div class="hero-install section-anchor" id="download" role="region" aria-label="Download Heaps">
       <span id="install" class="anchor" aria-hidden="true"></span>
-      <p class="detected-note" id="detected-os" hidden></p>
-      <div class="segments os-tabs" id="systems" role="tablist" aria-label="Your system" hidden>
-        <button role="tab" id="tab-linux" aria-controls="os-linux"><svg class="line-icon os-icon" aria-hidden="true"><use href="#i-linux"/></svg>Linux</button>
-        <button role="tab" id="tab-windows" aria-controls="os-windows"><svg class="line-icon os-icon" aria-hidden="true"><use href="#i-windows"/></svg>Windows</button>
+      <div class="os-tabs" id="systems" role="tablist" aria-label="Your system" hidden>
+        <button role="tab" id="tab-linux" aria-controls="os-linux"><img class="os-logo" src="assets/icons/linux.svg" width="28" height="28" alt=""><span class="os-text"><b>Linux</b><small>.deb or AppImage</small></span></button>
+        <button role="tab" id="tab-windows" aria-controls="os-windows"><img class="os-logo" src="assets/icons/windows.svg" width="28" height="28" alt=""><span class="os-text"><b>Windows</b><small>Preview: .msi or .exe</small></span></button>
       </div>
 
       <!-- Linux -->
@@ -104,10 +103,11 @@
               </div>
               <p class="dl-note">Installs dependencies, the least-privilege systemd unit, and your app menu entry. Runs <code>nhd</code> via <code>pkexec</code>.</p>
             </div>
-            <div class="dl-verify">
+            <details class="dl-verify">
+              <summary>Verify the checksum<svg class="line-icon chev" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
               <div class="command"><pre tabindex="0"><code data-template="grep -F &quot;heaps_{v}_amd64.deb&quot; SHA256SUMS | sha256sum -c - &amp;&amp;&#10;sudo apt install ./heaps_{v}_amd64.deb">grep -F "heaps_VERSION_amd64.deb" SHA256SUMS | sha256sum -c - &amp;&amp;
-  sudo apt install ./heaps_VERSION_amd64.deb</code></pre></div>
-            </div>
+sudo apt install ./heaps_VERSION_amd64.deb</code></pre></div>
+            </details>
           </div>
         </div>
 
@@ -121,11 +121,12 @@
               </div>
               <p class="dl-note">Install <code>nftables</code>, <code>iproute2</code>, <code>pkexec</code>, and <code>openvpn</code> or <code>openconnect</code> first. Run with <code>--install</code> to add it to your app menu.</p>
             </div>
-            <div class="dl-verify">
+            <details class="dl-verify">
+              <summary>Verify the checksum<svg class="line-icon chev" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
               <div class="command"><pre tabindex="0"><code data-template="grep -F &quot;Heaps-{v}-x86_64.AppImage&quot; SHA256SUMS | sha256sum -c - &amp;&amp;&#10;chmod +x Heaps-{v}-x86_64.AppImage &amp;&amp;&#10;./Heaps-{v}-x86_64.AppImage --install">grep -F "Heaps-VERSION-x86_64.AppImage" SHA256SUMS | sha256sum -c - &amp;&amp;
-  chmod +x Heaps-VERSION-x86_64.AppImage &amp;&amp;
-  ./Heaps-VERSION-x86_64.AppImage --install</code></pre></div>
-            </div>
+chmod +x Heaps-VERSION-x86_64.AppImage &amp;&amp;
+./Heaps-VERSION-x86_64.AppImage --install</code></pre></div>
+            </details>
           </div>
         </div>
       </div>
@@ -148,10 +149,11 @@
               </div>
               <p class="dl-note"><b>Preview.</b> Installs Heaps and its Windows service, with a Start Menu shortcut that resets the network rules. Runs VLESS, OpenVPN, and WireGuard. Not signed yet, so Windows warns about an unknown publisher.</p>
             </div>
-            <div class="dl-verify">
+            <details class="dl-verify">
+              <summary>Verify the checksum<svg class="line-icon chev" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
               <div class="command"><pre tabindex="0"><code data-template="Select-String -SimpleMatch &quot;Heaps-{v}-x64-setup.msi&quot; SHA256SUMS&#10;(Get-FileHash .\Heaps-{v}-x64-setup.msi).Hash">Select-String -SimpleMatch "Heaps-VERSION-x64-setup.msi" SHA256SUMS
-  (Get-FileHash .\Heaps-VERSION-x64-setup.msi).Hash</code></pre></div>
-            </div>
+(Get-FileHash .\Heaps-VERSION-x64-setup.msi).Hash</code></pre></div>
+            </details>
           </div>
         </div>
 
@@ -166,16 +168,13 @@
               </div>
               <p class="dl-note"><b>Preview.</b> No installation required; uses ephemeral WFP filters and cleans up on exit. Runs VLESS, OpenVPN, and WireGuard. Not signed yet, so Windows warns about an unknown publisher.</p>
             </div>
-            <div class="dl-verify">
+            <details class="dl-verify">
+              <summary>Verify the checksum<svg class="line-icon chev" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
               <div class="command"><pre tabindex="0"><code data-template="Select-String -SimpleMatch &quot;Heaps-{v}-x64-portable.exe&quot; SHA256SUMS&#10;(Get-FileHash .\Heaps-{v}-x64-portable.exe).Hash">Select-String -SimpleMatch "Heaps-VERSION-x64-portable.exe" SHA256SUMS
-  (Get-FileHash .\Heaps-VERSION-x64-portable.exe).Hash</code></pre></div>
-            </div>
+(Get-FileHash .\Heaps-VERSION-x64-portable.exe).Hash</code></pre></div>
+            </details>
           </div>
         </div>
-      </div>
-      <div class="warning">
-        <svg class="line-icon warn-icon" aria-hidden="true"><use href="#i-alert"/></svg>
-        <p><b>Kill switch boundary.</b> Stopping the daemon itself removes its firewall rules, so stop VPN apps first or use <b>Stop everything</b>. After an unexpected crash, run <code>nhd --cleanup-network</code> (Linux) or <code>HeapsService.exe --cleanup-network</code> (Windows).</p>
       </div>
     </div>
   </div>
@@ -279,6 +278,11 @@
       <button role="tab" id="tab-reload" aria-controls="panel-reload">Auto reload</button>
     </div>
     <p id="note" role="status" aria-live="polite" aria-atomic="true"></p>
+  </div>
+
+  <div class="warning hero-note">
+    <svg class="line-icon warn-icon" aria-hidden="true"><use href="#i-alert"/></svg>
+    <p><b>Kill switch boundary.</b> Stopping the daemon itself removes its firewall rules, so stop VPN apps first or use <b>Stop everything</b>. After an unexpected crash, run <code>nhd --cleanup-network</code> (Linux) or <code>HeapsService.exe --cleanup-network</code> (Windows).</p>
   </div>
 </section>
 
@@ -483,29 +487,22 @@
   <div class="section-head">
     <div>
       <h2 id="notes-title">What’s new</h2>
-      <p class="section-sub">The latest versions of Heaps. Heaps checks for updates and tells you when a new one is out.</p>
+      <p class="section-sub">The latest version of Heaps. Heaps checks for updates and tells you when a new one is out.</p>
     </div>
     <a class="section-link" href="https://github.com/DanZne/heaps/releases">All releases</a>
   </div>
   <div class="notes">
     <article class="note group">
-      <h3>Version 6.0.1 <span class="note-tag">Latest</span></h3>
-      <p class="note-date">December 2026</p>
-      <ul>
-        <li>A new website with an interactive routing demo, a light and dark theme, and downloads for each system.</li>
-        <li>A Windows installer (<code>.msi</code>), next to the portable <code>.exe</code>. Both are an unsigned preview.</li>
-        <li>Every change is now tested on Linux and Windows before release.</li>
-        <li>Fixes for tests that failed now and then on slow computers. The app works as in version 6.</li>
-      </ul>
-    </article>
-    <article class="note group">
-      <h3>Version 6</h3>
+      <h3>Version 6 <span class="note-tag">Latest</span></h3>
       <p class="note-date">December 2026</p>
       <ul>
         <li>One shared core for Linux and the new Windows preview.</li>
         <li>A kill switch for each VPN’s apps, on by default, that stays on after a crash.</li>
         <li>WireGuard, and switching a VPN’s server without dropping its apps.</li>
+        <li>A Windows installer (<code>.msi</code>), next to the portable <code>.exe</code>. Both are an unsigned preview.</li>
         <li>Security fixes: no way to run commands as root through crafted VPN profiles, and stricter checks on secret files.</li>
+        <li>A new website with an interactive routing demo, a light and dark theme, and downloads for each system.</li>
+        <li>Every change is now tested on Linux and Windows before release.</li>
       </ul>
     </article>
   </div>
