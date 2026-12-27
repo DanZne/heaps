@@ -82,7 +82,7 @@
     <p class="hero-platforms">
       <a href="#download" data-pick-os="linux">Linux (.deb &amp; AppImage)</a>
       <span aria-hidden="true">·</span>
-      <a href="#download" data-pick-os="windows">Windows preview (portable .exe)</a>
+      <a href="#download" data-pick-os="windows">Windows preview (.msi &amp; .exe)</a>
     </p>
   </div>
 
@@ -406,7 +406,7 @@
         <tr>
           <th scope="row">Packages &amp; signing</th>
           <td><code>.deb</code> &amp; <code>AppImage</code> + <code>SHA256SUMS</code></td>
-          <td>Portable <code>.exe</code> (unsigned preview)</td>
+          <td>Installer (<code>.msi</code>) and portable <code>.exe</code>, unsigned preview</td>
         </tr>
       </tbody>
     </table>
@@ -441,7 +441,7 @@
       <div class="steps" id="deb">
         <div class="dl-grid">
           <div class="dl-actions">
-            <p class="dl-meta"><code>heaps_6_amd64.deb</code> · Ubuntu 22.04+, Debian 12+ (64-bit)</p>
+            <p class="dl-meta"><code data-template="heaps_{v}_amd64.deb">heaps_6.0.1_amd64.deb</code> · Ubuntu 22.04+, Debian 12+ (64-bit)</p>
             <div class="downloads">
               <a class="button" data-file="heaps_{v}_amd64.deb" href="https://github.com/DanZne/heaps/releases/latest"><svg class="line-icon btn-icon" aria-hidden="true"><use href="#i-download"/></svg>Download the .deb</a>
               <a class="button secondary" data-file="SHA256SUMS" href="https://github.com/DanZne/heaps/releases/latest">SHA256SUMS</a>
@@ -458,7 +458,7 @@ sudo apt install ./heaps_VERSION_amd64.deb</code></pre></div>
       <div class="steps" id="appimage">
         <div class="dl-grid">
           <div class="dl-actions">
-            <p class="dl-meta"><code>Heaps-6-x86_64.AppImage</code> · Any Linux with systemd, cgroup v2 &amp; Wayland</p>
+            <p class="dl-meta"><code data-template="Heaps-{v}-x86_64.AppImage">Heaps-6.0.1-x86_64.AppImage</code> · Any Linux with systemd, cgroup v2 &amp; Wayland</p>
             <div class="downloads">
               <a class="button" data-file="Heaps-{v}-x86_64.AppImage" href="https://github.com/DanZne/heaps/releases/latest"><svg class="line-icon btn-icon" aria-hidden="true"><use href="#i-download"/></svg>Download the AppImage</a>
               <a class="button secondary" data-file="SHA256SUMS" href="https://github.com/DanZne/heaps/releases/latest">SHA256SUMS</a>
@@ -477,11 +477,33 @@ chmod +x Heaps-VERSION-x86_64.AppImage &amp;&amp;
     <!-- Windows -->
     <div class="os-panel" id="os-windows">
       <h3 class="no-js-label">Windows (Preview)</h3>
+      <div class="segments format-tabs" id="windows-formats" role="tablist" aria-label="Windows package" hidden>
+        <button role="tab" id="tab-msi" aria-controls="msi">Installer (.msi)</button>
+        <button role="tab" id="tab-portable" aria-controls="portable">Portable (.exe)</button>
+      </div>
+
+      <div class="steps" id="msi">
+        <div class="dl-grid">
+          <div class="dl-actions">
+            <p class="dl-meta"><code data-template="Heaps-{v}-x64-setup.msi">Heaps-6.0.1-x64-setup.msi</code> · Windows 10 &amp; 11 (64-bit)</p>
+            <div class="downloads">
+              <a class="button" data-file="Heaps-{v}-x64-setup.msi" href="https://github.com/DanZne/heaps/releases/latest"><svg class="line-icon btn-icon" aria-hidden="true"><use href="#i-download"/></svg>Download the .msi</a>
+              <a class="button secondary" data-file="SHA256SUMS" href="https://github.com/DanZne/heaps/releases/latest">SHA256SUMS</a>
+            </div>
+            <p class="dl-note"><b>Preview.</b> Installs Heaps and its Windows service, with a Start Menu shortcut that resets the network rules. Runs VLESS, OpenVPN, and WireGuard. Not signed yet, so Windows warns about an unknown publisher.</p>
+          </div>
+          <div class="dl-verify">
+            <div class="command"><pre tabindex="0"><code data-template="Select-String -SimpleMatch &quot;Heaps-{v}-x64-setup.msi&quot; SHA256SUMS&#10;(Get-FileHash .\Heaps-{v}-x64-setup.msi).Hash">Select-String -SimpleMatch "Heaps-VERSION-x64-setup.msi" SHA256SUMS
+(Get-FileHash .\Heaps-VERSION-x64-setup.msi).Hash</code></pre></div>
+          </div>
+        </div>
+      </div>
+
       <div class="steps" id="portable">
 
         <div class="dl-grid">
           <div class="dl-actions">
-            <p class="dl-meta"><code>Heaps-6-x64-portable.exe</code> · Windows 10 &amp; 11 (64-bit, No install)</p>
+            <p class="dl-meta"><code data-template="Heaps-{v}-x64-portable.exe">Heaps-6.0.1-x64-portable.exe</code> · Windows 10 &amp; 11 (64-bit, No install)</p>
             <div class="downloads">
               <a class="button" data-file="Heaps-{v}-x64-portable.exe" href="https://github.com/DanZne/heaps/releases/latest"><svg class="line-icon btn-icon" aria-hidden="true"><use href="#i-download"/></svg>Download the .exe</a>
               <a class="button secondary" data-file="SHA256SUMS" href="https://github.com/DanZne/heaps/releases/latest">SHA256SUMS</a>
@@ -519,6 +541,7 @@ chmod +x Heaps-VERSION-x86_64.AppImage &amp;&amp;
       <p class="note-date">December 2026</p>
       <ul>
         <li>A new website with an interactive routing demo, a light and dark theme, and downloads for each system.</li>
+        <li>A Windows installer (<code>.msi</code>), next to the portable <code>.exe</code>. Both are an unsigned preview.</li>
         <li>Every change is now tested on Linux and Windows before release.</li>
         <li>Fixes for tests that failed now and then on slow computers. The app works as in version 6.</li>
       </ul>
@@ -565,7 +588,7 @@ chmod +x Heaps-VERSION-x86_64.AppImage &amp;&amp;
     </details>
     <details>
       <summary><span>Windows preview status</span><svg class="line-icon chev" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
-      <div class="faq-body"><p>The Windows portable <code>.exe</code> supports VLESS, OpenVPN, and WireGuard, without per-site routing or connection inspection. It is not signed yet, so Windows warns about an unknown publisher, and it has not been tested on many computers yet: please report what you find.</p></div>
+      <div class="faq-body"><p>The Windows installer and portable <code>.exe</code> support VLESS, OpenVPN, and WireGuard, without per-site routing or connection inspection. They are not signed yet, so Windows warns about an unknown publisher, and they have not been tested on many computers yet: please report what you find.</p></div>
     </details>
     <details>
       <summary><span>Credential storage, same-UID threat model, and accessibility</span><svg class="line-icon chev" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
@@ -601,7 +624,7 @@ chmod +x Heaps-VERSION-x86_64.AppImage &amp;&amp;
       <h3>Downloads</h3>
       <ul>
         <li><a href="#download" data-pick-os="linux">Linux (.deb &amp; AppImage)</a></li>
-        <li><a href="#download" data-pick-os="windows">Windows (portable .exe)</a></li>
+        <li><a href="#download" data-pick-os="windows">Windows (.msi &amp; .exe)</a></li>
         <li><a href="https://github.com/DanZne/heaps/releases">All releases &amp; notes</a></li>
       </ul>
     </div>
