@@ -120,9 +120,17 @@ header nav a[aria-current=true]::after{content:"";position:absolute;left:0;right
 .hero{display:grid;justify-items:center;gap:clamp(18px,2.2vw,26px);padding-top:clamp(12px,2vh,26px)}
 .hero-copy{display:grid;justify-items:center;text-align:center;max-width:780px;gap:10px}
 .hero-sub{font-size:clamp(16px,1.4vw,18px);line-height:1.5;color:var(--grey);max-width:56ch}
-.hero-cta{display:flex;justify-content:center;padding-top:2px}
-.hero-btn{min-height:48px;padding:0 26px;font-size:15.5px}
 .hero-version{font-size:14px;color:var(--grey)}
+/* Split hero: the promise and downloads on the left, the demo on the right.
+   On narrow screens: the promise, then the demo, then the downloads. */
+.hero-split{grid-template:"side demo"/minmax(0,440px) minmax(0,1fr);align-items:start;justify-items:stretch;gap:28px clamp(32px,4vw,64px)}
+.hero-side{grid-area:side;display:grid;gap:24px;align-content:start}
+.hero-split .hero-copy{justify-items:start;text-align:start;gap:14px}
+.hero-split h1{font-size:clamp(36px,4vw,54px)}
+.hero-install{display:grid;gap:14px}
+.hero-install .format-tabs{margin-bottom:12px}
+.hero-demo{grid-area:demo;display:grid;gap:14px}
+.hero-demo>.segments{justify-self:start}
 .hero-version a{color:var(--brand);font-weight:600;text-decoration:none}
 .hero-version a:hover{text-decoration:underline}
 .notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;margin-top:24px}
@@ -131,9 +139,6 @@ header nav a[aria-current=true]::after{content:"";position:absolute;left:0;right
 .note-tag{font-size:12px;font-weight:600;padding:2px 10px;border-radius:var(--pill);background:color-mix(in srgb,var(--brand) 14%,transparent);color:var(--brand)}
 .note-date{color:var(--grey);font-size:14px;margin-top:4px}
 .note ul{margin:14px 0 0;padding-left:20px;list-style:disc;display:grid;gap:8px}
-.hero-platforms{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 10px;font-size:14px;color:var(--grey);max-width:none}
-.hero-platforms a{color:var(--grey);text-decoration:none;transition:color 140ms var(--ease)}
-.hero-platforms a:hover{color:var(--brand);text-decoration:underline}
 
 /* ---- Shared Section Rhythm */
 .section{display:grid;gap:24px;padding-top:var(--space)}
@@ -194,8 +199,7 @@ header nav a[aria-current=true]::after{content:"";position:absolute;left:0;right
 .released .track::after{--dot:var(--yellow)}
 @keyframes traffic{to{background-position-x:var(--gap,46px)}}
 [dir=rtl] .track::after{animation-direction:reverse}
-/* The demo is the first thing below the promise. */
-.hero-demo{padding-top:clamp(28px,4vw,48px)}
+
 .track li{position:relative;background:var(--panel)}
 .app{position:relative;display:grid;place-items:center;width:48px;height:48px;padding:0;border:2px solid transparent;border-radius:12px;background:var(--panel);touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:background-color 140ms var(--ease),border-color 140ms var(--ease),transform 120ms var(--ease)}
 .app img{pointer-events:none}
@@ -370,6 +374,12 @@ header nav a[aria-current=true]::after{content:"";position:absolute;left:0;right
 }
 
 /* Responsive Breakpoints */
+@media(max-width:1080px){
+  .hero-split{grid-template:"copy" "demo" "install"/minmax(0,1fr)}
+  .hero-side{display:contents}
+  .hero-split .hero-copy{grid-area:copy}
+  .hero-install{grid-area:install;max-width:640px}
+}
 @media(max-width:960px){
   .bento{grid-template-columns:minmax(0,1fr)}
   .bento-7,.bento-5{grid-column:auto}
@@ -396,9 +406,7 @@ header nav a[aria-current=true]::after{content:"";position:absolute;left:0;right
 @media(max-width:520px){
   #version,.brand-name{display:none}
   header nav a[href="#demo"]{display:none}
-  .hero-platforms{flex-direction:column;align-items:center;gap:4px}
-  .hero-platforms span[aria-hidden]{display:none}
-  #ks-tabs{display:flex;width:100%}
+    #ks-tabs{display:flex;width:100%}
   #ks-tabs>:not(.seg-thumb){flex:1 1 auto;padding:4px 8px;font-size:13px;white-space:normal;text-align:center;line-height:1.2}
   .ks-conduit{gap:6px}
   .ks-node{padding:5px 9px;font-size:13px}
