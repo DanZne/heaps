@@ -4,13 +4,13 @@ Heaps consists of three programs:
 
 | Program | Role |
 |---|---|
-| `heaps` | Desktop app |
-| `nh` | Terminal app and command line |
-| `nhd` | Daemon that runs as root and owns the VPN connections |
+| `heaps` (`Heaps.exe`) | Desktop app (Linux, and Windows as a preview) |
+| `nh` (`nh.exe`) | Terminal app and command line |
+| `nhd` / `HeapsService.exe` | The daemon, which runs as root (`nhd` on Linux) or as a Windows service (`HeapsService.exe`) and owns VPN connections and kill switch rules |
 
 Closing the desktop or terminal app leaves your VPNs and apps running. The desktop app stays in the [panel](#panel-icon).
 
-The commands below use the names that the `.deb` installs. With the AppImage, use `./Heaps-*-x86_64.AppImage` for `heaps` and `./Heaps-*-x86_64.AppImage nh` for `nh`.
+The commands below use the names that the `.deb` installs. With the AppImage, use `./Heaps-*-x86_64.AppImage` for `heaps` and `./Heaps-*-x86_64.AppImage nh` for `nh`. In a source checkout, use `./bin/heaps` and `./bin/nh`.
 
 ## Desktop app
 
@@ -69,7 +69,7 @@ An app on AnyConnect or FortiVPN uses the VPN only for your company's networks, 
 Two options in **Settings** link apps to their VPN. Both are off by default:
 
 - **Reopen my last apps** opens the apps you last used with a VPN when it connects.
-- **Close apps with their VPN** closes a VPN's apps before you disconnect it. Save your work first: apps that do not close are killed after about 90 seconds.
+- **Close apps with their VPN** closes a VPN's apps before you disconnect it. Save your work first: apps that do not close are killed after about 90 seconds. When this option is off, turning off a VPN while its apps stay open keeps those apps blocked by the kernel kill switch until you reconnect the VPN or click **Connect directly** on its page.
 
 ### Sites
 
@@ -102,7 +102,7 @@ Connections that are already open keep their route until they reconnect. Heaps d
 
 Auto reload reconnects a VPN that is connected but no longer works, or that has dropped. Turn it on in the card above the apps on the VPN's page, and choose a test site and a time limit from 1 minute to 24 hours. The card then shows the current state; point at it for details.
 
-The daemon requests the test site through the VPN every 30 seconds, even while the desktop app is closed. It reconnects the VPN when the site has not answered for the time limit, and tries again after the same time if that fails. While the VPN reconnects, its apps connect directly.
+The daemon requests the test site through the VPN every 30 seconds, even while the desktop app is closed. It reconnects the VPN when the site has not answered for the time limit, and tries again after the same time if that fails. While the VPN reconnects, its apps stay blocked by the kernel kill switch.
 
 For AnyConnect and FortiVPN, choose a test site inside the company network, and save your login and, if the server asks for a code, the authenticator link. AnyConnect always needs both. To follow the reconnects, search the logs for `auto reload`.
 
@@ -120,6 +120,11 @@ The desktop and terminal apps check once at startup whether a newer version exis
 To update, install the new package, stop everything with the power button, and start Heaps again. Until then, the old daemon keeps running.
 
 Do not return to a version that lacks a VPN type you use: it cannot open your configuration.
+
+## WireGuard and Windscribe pools
+
+- **WireGuard:** Import a `.conf` file or paste a configuration in the desktop app, terminal app, or CLI (`nh --wireguard on`). Heaps rejects shell hook directives (`PreUp`/`PostUp`/`PreDown`/`PostDown`) at import and daemon load, masks `PrivateKey` fields and wipes editor undo history on submit/cancel, and never reads `PrivateKey` back into edit forms. On Linux, Heaps prefers kernel WireGuard (`wgctrl`) with an automatic embedded `wireguard-go` fallback; on Windows it runs inside Heaps.
+- **Windscribe pools:** Import a Windscribe OpenVPN config archive (`.zip` or multi-file bundle; requires Windscribe Pro or Build-a-Plan) to probe city latencies and switch cities atomically (`TunnelReq.Restart`) without dropping kill-switch protection.
 
 ## AnyConnect and FortiVPN
 
@@ -188,6 +193,7 @@ The terminal app has no settings for sites or auto reload, although both keep wo
 
 ```bash
 nh --vpn on                  # or off; add --id openvpn2 for another VPN
+nh --wireguard on            # or off; add --id wireguard2 for another WireGuard VPN
 nh --vless on:main           # a source or config name; or off, reload, ping
 nh --anyconnect on           # or off; asks for the one-time code
 nh --fortivpn on             # or off; asks for a code if the server does
@@ -195,6 +201,8 @@ nh --run opencode            # run a terminal app inside its VPN
 nh --stop-all                # stop the apps, all VPNs, and the daemon
 nh --stop                    # stop the VPNs and the daemon, not the apps
 ```
+
+For emergency recovery after an unexpected crash or surviving kill-switch rules, run `sudo nhd --cleanup-network` on Linux, or `HeapsService.exe --cleanup-network` as administrator on Windows.
 
 For the terminal app's appearance, use `--theme auto|dark|light|mono` and `--flags color|emoji|code`. Run any program with `-h` for all options.
 
@@ -216,6 +224,8 @@ Heaps keeps its configuration in `~/.config/heaps`. You rarely need to edit it.
     whitelist.json         ids of the assigned apps, such as ["firefox"]
     sites.json             assigned sites, such as ["jira.example.com"]
     profile.ovpn, auth.txt                    OpenVPN: profile; login or key passphrase
+    wireguard.conf                            WireGuard: canonical zero-RCE profile (0600)
+    provider.json, pool/                      Client-managed provider pool (e.g., Windscribe)
     sources.json                              VLESS: {"name": "https://… or vless://…"}
     anyconnect.json, pass.txt, totp.txt       AnyConnect: server settings; login; authenticator secret
     fortivpn.json, pass.txt, totp.txt         FortiVPN: the same; the server is host:port
@@ -280,10 +290,10 @@ Neither app supports screen readers.
 
 **Apps**
 
-- Heaps has no kill switch: when a VPN drops, its apps connect directly.
-- In two cases, apps can connect directly although Heaps shows their VPN as connected: after OpenVPN has reconnected by itself, and after you sign out and in while a VPN is on. Turn the VPN off and on again.
+- **Kill switch boundaries:** When a VPN drops, auto-reloads, switches VLESS servers, or turns off while its apps stay open, Heaps keeps those apps blocked fail-closed in `nftables` (and flushes their active conntrack entries) until the VPN reconnects or you click **Connect directly**. Stopping the daemon itself clears its rules, so stop VPN apps first (or use **Stop everything**).
 - The names that apps look up do not go through their VPN: your computer's resolver asks for them directly, so your network can see them. This does not apply to listed [sites](#sites), or to an app that uses its own DNS over HTTPS, which in turn bypasses the site list.
-- Heaps does not route IPv6. While a VPN is connected, IPv6 is blocked for its apps, and they use IPv4.
+- Heaps does not route IPv6. While a full-tunnel VPN (OpenVPN or VLESS) is connected, IPv6 is blocked for its apps so they use IPv4; split-tunnel VPNs (AnyConnect and FortiVPN) keep public IPv6 reachable while routing company IPv4 CIDRs through the tunnel.
+- On Linux, VPNs do not connect on a computer started with IPv6 turned off in the kernel (`ipv6.disable=1`). Nothing leaks: the connection fails. Turn IPv6 back on in the kernel and block it in your network settings instead.
 - Snaps and Chromium-based apps are routed a moment after they start, so their first connections can be direct. This also requires the desktop or terminal app to be running; the panel icon is enough.
 - In a terminal window that Heaps opens, only the first shell uses the VPN. New tabs do not.
 - An app whose process name differs from its command appears as stopped while it runs outside Heaps.
@@ -298,5 +308,4 @@ Neither app supports screen readers.
 
 - AnyConnect and FortiVPN: public sites on their lists do not load through them, and company host names resolve only for listed sites. Logins that need a browser or a client certificate are not supported.
 - FortiVPN: the IPsec VPN of a FortiGate is not supported.
-- VLESS: the addresses that its apps connect to are written to the [daemon's log](#read-the-logs). Do not share that log.
 - Heaps shows other VPN clients but never stops them. Cisco's own client can block Heaps with its firewall.
