@@ -31,11 +31,11 @@ jobs:
           persist-credentials: false
       - run: |
           mkdir _site
-          cp -r website/index.html website/style.css website/main.js website/scene.js website/assets _site/
+          cp -r website/index.html website/style.css website/main.js website/assets _site/
           # A new address for each version, so that no browser shows a new page
           # with the styles it still has from the last one.
-          sed -i -E "s/(style\.css|main\.js|scene\.js)\"/\1?v=${GITHUB_SHA::8}\"/" _site/index.html
-          grep -c "?v=${GITHUB_SHA::8}" _site/index.html | grep -qx 3
+          sed -i -E "s/(style\.css|main\.js)\"/\1?v=${GITHUB_SHA::8}\"/" _site/index.html
+          grep -c "?v=${GITHUB_SHA::8}" _site/index.html | grep -qx 2
           gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '{version: (.tag_name | ltrimstr("v"))}' > _site/version.json
           cat _site/version.json
         env:

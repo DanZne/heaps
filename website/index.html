@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Heaps: send each app through its own VPN</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Heaps sends the apps and sites you choose through OpenVPN, WireGuard, VLESS, Cisco AnyConnect, or FortiVPN, with a kill switch. Everything else on your computer connects as usual. For Linux, with a Windows preview.">
+<meta name="description" content="Heaps routes chosen apps and sites through OpenVPN, WireGuard, VLESS, Cisco AnyConnect, or FortiVPN with a fail-closed per-app kill switch. For Linux, with a Windows preview.">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<!-- The icons of the desktop app, from internal/gui/draw.go. -->
+<!-- Self-hosted vector sprite (desktop app icons + crisp UI/OS glyphs). -->
 <svg hidden>
   <symbol id="i-vpns" viewBox="0 0 24 24"><path d="M3.5 11.5L12 4l8.5 7.5M6 9.5V20h12V9.5M10 20v-6h4v6"/></symbol>
   <symbol id="i-apps" viewBox="0 0 24 24"><path d="M4 4h6.5v6.5h-6.5zM13.5 4h6.5v6.5h-6.5zM4 13.5h6.5v6.5h-6.5zM13.5 13.5h6.5v6.5h-6.5z"/></symbol>
@@ -29,82 +29,160 @@
   <symbol id="i-wheel" viewBox="0 0 24 24"><path d="M18 12h3.6M6 12H2.4M12 6V2.4M12 18v3.6M16.24 7.76l2.55-2.55M7.76 7.76l-2.55-2.55M16.24 16.24l2.55 2.55M7.76 16.24l-2.55 2.55"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2.2"/></symbol>
   <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 4v8M7 7C4.68 9.07 3.88 12.36 4.99 15.27C6.1 18.17 8.89 20.09 12 20.09C15.11 20.09 17.9 18.17 19.01 15.27C20.12 12.36 19.32 9.07 17 7"/></symbol>
   <symbol id="i-globe" viewBox="0 0 24 24"><path d="M3 12h18M12 3C7 8 7 16 12 21C17 16 17 8 12 3"/><circle cx="12" cy="12" r="9"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3L2 20h20L12 3zm0 6v5m0 3.2h.01"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4-4m4 4l4-4M4 19h16"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-auto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16a8 8 0 0 0 0-16z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-linux" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7.5 10l2.5 2-2.5 2m4.5 0h4.5"/></symbol>
+  <symbol id="i-windows" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7.2" height="7.2" rx="1.2"/><rect x="13.3" y="3.5" width="7.2" height="7.2" rx="1.2"/><rect x="3.5" y="13.3" width="7.2" height="7.2" rx="1.2"/><rect x="13.3" y="13.3" width="7.2" height="7.2" rx="1.2"/></symbol>
 </svg>
 
-<a class="skip" href="#install">Skip to install</a>
+<a class="skip" href="#download">Skip to download</a>
+<div id="header-sentinel" aria-hidden="true"></div>
 
 <header class="wrap">
   <a class="brand" href="./" aria-label="Heaps">
     <svg viewBox="0 0 212 148" aria-hidden="true"><path d="M0 148V0h38v54h62V0h38v148h-38V88H38v60z"/><circle cx="189" cy="118" r="23"/></svg>
+    <span class="brand-name">Heaps</span>
     <span id="version"></span>
   </a>
-  <nav aria-label="Main">
-    <a href="https://github.com/DanZne/heaps/blob/master/docs/user-guide.md">Guide</a>
-    <a href="https://github.com/DanZne/heaps/releases">Releases</a>
-    <a href="https://github.com/DanZne/heaps">GitHub</a>
-  </nav>
+  <div class="header-right">
+    <nav aria-label="Main">
+      <a href="#demo">Demo</a>
+      <a href="#capabilities">Capabilities</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#platforms">Platforms</a>
+      <a href="#download">Download</a>
+      <a href="#notes">What’s new</a>
+    </nav>
+    <div class="segments theme-switch" id="theme-switch" role="group" aria-label="Color theme" hidden>
+      <button type="button" data-theme-choice="light" aria-pressed="false" aria-label="Light theme" title="Light theme"><svg class="line-icon" aria-hidden="true"><use href="#i-sun"/></svg></button>
+      <button type="button" data-theme-choice="auto" aria-pressed="true" aria-label="System theme" title="Match system theme"><svg class="line-icon" aria-hidden="true"><use href="#i-auto"/></svg></button>
+      <button type="button" data-theme-choice="dark" aria-pressed="false" aria-label="Dark theme" title="Dark theme"><svg class="line-icon" aria-hidden="true"><use href="#i-moon"/></svg></button>
+    </div>
+  </div>
 </header>
 
 <main>
-<div class="wrap hero">
-  <section class="promise">
-    <h1>Send each app through its own VPN</h1>
-    <p>Your work browser takes the office VPN, your chat takes another, your music takes none. Everything else on your computer connects as usual.</p>
-    <p class="news"><a href="#new">New in version 6:</a> WireGuard, Windscribe server pools, a kill switch, and a Windows preview.</p>
-  </section>
-
-  <figure class="scene" id="scene">
-    <picture class="scene-still">
-      <source media="(prefers-color-scheme:dark)" srcset="assets/vpns-dark.webp">
-      <img src="assets/vpns-light.webp" width="1600" height="1240" alt="The VPNs page of Heaps: Work VPN and Personal are connected, Office is off, and each has its apps and sites on its line.">
-    </picture>
-    <svg aria-hidden="true" hidden></svg>
-    <div class="scene-labels"></div>
-    <figcaption>Each line is a VPN, with its apps and sites on it. <span class="hint">Switch a VPN off to see the kill switch hold its apps.</span></figcaption>
-  </figure>
-
-  <section class="install" id="install" aria-label="Install Heaps">
-    <div class="segments" id="systems" role="tablist" aria-label="Your system" hidden>
-      <button role="tab" id="tab-deb" aria-controls="deb">Ubuntu, Debian</button>
-      <button role="tab" id="tab-appimage" aria-controls="appimage">Other Linux</button>
-      <button role="tab" id="tab-windows" aria-controls="windows">Windows</button>
+<!-- 1. Hero: the promise and downloads on the left, the demo on the right -->
+<section class="wrap hero hero-split" aria-label="Introduction">
+  <div class="hero-side">
+    <div class="hero-copy">
+      <p class="hero-version"><a href="#notes">Version 6.0.1</a> · Linux stable, Windows preview</p>
+      <h1>Send each app through its own VPN</h1>
+      <p class="hero-sub">Route chosen apps and sites through OpenVPN, WireGuard, VLESS, AnyConnect, or FortiVPN while everything else connects directly.</p>
     </div>
-    <div class="steps" id="deb">
-      <div class="downloads">
-        <a class="button" data-file="heaps_{v}_amd64.deb" href="https://github.com/DanZne/heaps/releases/latest">Download the .deb</a>
-        <a class="button secondary" data-file="SHA256SUMS" href="https://github.com/DanZne/heaps/releases/latest">SHA256SUMS</a>
+    <div class="hero-install section-anchor" id="download" role="region" aria-label="Download Heaps">
+      <span id="install" class="anchor" aria-hidden="true"></span>
+      <p class="detected-note" id="detected-os" hidden></p>
+      <div class="segments os-tabs" id="systems" role="tablist" aria-label="Your system" hidden>
+        <button role="tab" id="tab-linux" aria-controls="os-linux"><svg class="line-icon os-icon" aria-hidden="true"><use href="#i-linux"/></svg>Linux</button>
+        <button role="tab" id="tab-windows" aria-controls="os-windows"><svg class="line-icon os-icon" aria-hidden="true"><use href="#i-windows"/></svg>Windows</button>
       </div>
-      <div class="command"><pre tabindex="0"><code data-template="grep -F &quot;heaps_{v}_amd64.deb&quot; SHA256SUMS | sha256sum -c - &amp;&amp;&#10;sudo apt install ./heaps_{v}_amd64.deb">grep -F "heaps_VERSION_amd64.deb" SHA256SUMS | sha256sum -c - &amp;&amp;
-sudo apt install ./heaps_VERSION_amd64.deb</code></pre></div>
-      <p>Save both files to the same folder, verify the checksum, and install. Heaps runs a root daemon (<code>nhd</code>) via <code>pkexec</code>. For Ubuntu 22.04, Debian 12, or newer.</p>
-    </div>
-    <div class="steps" id="appimage">
-      <div class="downloads">
-        <a class="button" data-file="Heaps-{v}-x86_64.AppImage" href="https://github.com/DanZne/heaps/releases/latest">Download the AppImage</a>
-        <a class="button secondary" data-file="SHA256SUMS" href="https://github.com/DanZne/heaps/releases/latest">SHA256SUMS</a>
-      </div>
-      <div class="command"><pre tabindex="0"><code data-template="grep -F &quot;Heaps-{v}-x86_64.AppImage&quot; SHA256SUMS | sha256sum -c - &amp;&amp;&#10;chmod +x Heaps-{v}-x86_64.AppImage &amp;&amp;&#10;./Heaps-{v}-x86_64.AppImage --install">grep -F "Heaps-VERSION-x86_64.AppImage" SHA256SUMS | sha256sum -c - &amp;&amp;
-chmod +x Heaps-VERSION-x86_64.AppImage &amp;&amp;
-./Heaps-VERSION-x86_64.AppImage --install</code></pre></div>
-      <p>Save both files to the same folder, verify the checksum, and install to your app menu. Heaps runs a root daemon (<code>nhd</code>) via <code>pkexec</code>. First install <code>nftables</code>, <code>iproute2</code>, <code>pkexec</code>, and <code>openvpn</code> or <code>openconnect</code>.</p>
-    </div>
-    <div class="steps" id="windows">
-      <div class="downloads">
-        <a class="button" data-file="Heaps-{v}-x64-portable.exe" href="https://github.com/DanZne/heaps/releases/latest">Download the .exe</a>
-        <a class="button secondary" data-file="SHA256SUMS" href="https://github.com/DanZne/heaps/releases/latest">SHA256SUMS</a>
-      </div>
-      <div class="command"><pre tabindex="0"><code data-template="Select-String -SimpleMatch &quot;Heaps-{v}-x64-portable.exe&quot; SHA256SUMS&#10;(Get-FileHash .\Heaps-{v}-x64-portable.exe).Hash">Select-String -SimpleMatch "Heaps-VERSION-x64-portable.exe" SHA256SUMS
-(Get-FileHash .\Heaps-VERSION-x64-portable.exe).Hash</code></pre></div>
-      <p><b>Preview.</b> Save both files to the same folder, check in PowerShell that the two checksums match, and open the <code>.exe</code>. It needs no installation and runs VLESS, OpenVPN, and WireGuard. It is not signed yet, so Windows warns about an unknown publisher. For Windows 10 and 11, 64-bit.</p>
-    </div>
-    <p class="warning"><svg viewBox="0 0 20 18" aria-hidden="true"><path d="M10 0l10 18H0z"/></svg><span><b>Kill switch on.</b> When a VPN drops or reconnects, its apps stay blocked until it is back or you let them connect directly. <a href="#limitations">Known limitations</a></span></p>
-  </section>
-</div>
 
-<section class="wrap tour" id="try" aria-labelledby="try-title">
-<h2 id="try-title">Try it</h2>
+      <!-- Linux -->
+      <div class="os-panel" id="os-linux">
+        <h3 class="no-js-label">Linux</h3>
+        <div class="segments format-tabs" id="linux-formats" role="tablist" aria-label="Linux package" hidden>
+          <button role="tab" id="tab-deb" aria-controls="deb">Ubuntu, Debian (.deb)</button>
+          <button role="tab" id="tab-appimage" aria-controls="appimage">Other Linux (AppImage)</button>
+        </div>
+
+        <div class="steps" id="deb">
+          <div class="dl-grid">
+            <div class="dl-actions">
+              <p class="dl-meta"><code data-template="heaps_{v}_amd64.deb">heaps_6.0.1_amd64.deb</code> · Ubuntu 22.04+, Debian 12+ (64-bit)</p>
+              <div class="downloads">
+                <a class="button" data-file="heaps_{v}_amd64.deb" href="https://github.com/DanZne/heaps/releases/latest"><svg class="line-icon btn-icon" aria-hidden="true"><use href="#i-download"/></svg>Download the .deb</a>
+                <a class="button secondary" data-file="SHA256SUMS" href="https://github.com/DanZne/heaps/releases/latest">SHA256SUMS</a>
+              </div>
+              <p class="dl-note">Installs dependencies, the least-privilege systemd unit, and your app menu entry. Runs <code>nhd</code> via <code>pkexec</code>.</p>
+            </div>
+            <div class="dl-verify">
+              <div class="command"><pre tabindex="0"><code data-template="grep -F &quot;heaps_{v}_amd64.deb&quot; SHA256SUMS | sha256sum -c - &amp;&amp;&#10;sudo apt install ./heaps_{v}_amd64.deb">grep -F "heaps_VERSION_amd64.deb" SHA256SUMS | sha256sum -c - &amp;&amp;
+  sudo apt install ./heaps_VERSION_amd64.deb</code></pre></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="steps" id="appimage">
+          <div class="dl-grid">
+            <div class="dl-actions">
+              <p class="dl-meta"><code data-template="Heaps-{v}-x86_64.AppImage">Heaps-6.0.1-x86_64.AppImage</code> · Any Linux with systemd, cgroup v2 &amp; Wayland</p>
+              <div class="downloads">
+                <a class="button" data-file="Heaps-{v}-x86_64.AppImage" href="https://github.com/DanZne/heaps/releases/latest"><svg class="line-icon btn-icon" aria-hidden="true"><use href="#i-download"/></svg>Download the AppImage</a>
+                <a class="button secondary" data-file="SHA256SUMS" href="https://github.com/DanZne/heaps/releases/latest">SHA256SUMS</a>
+              </div>
+              <p class="dl-note">Install <code>nftables</code>, <code>iproute2</code>, <code>pkexec</code>, and <code>openvpn</code> or <code>openconnect</code> first. Run with <code>--install</code> to add it to your app menu.</p>
+            </div>
+            <div class="dl-verify">
+              <div class="command"><pre tabindex="0"><code data-template="grep -F &quot;Heaps-{v}-x86_64.AppImage&quot; SHA256SUMS | sha256sum -c - &amp;&amp;&#10;chmod +x Heaps-{v}-x86_64.AppImage &amp;&amp;&#10;./Heaps-{v}-x86_64.AppImage --install">grep -F "Heaps-VERSION-x86_64.AppImage" SHA256SUMS | sha256sum -c - &amp;&amp;
+  chmod +x Heaps-VERSION-x86_64.AppImage &amp;&amp;
+  ./Heaps-VERSION-x86_64.AppImage --install</code></pre></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Windows -->
+      <div class="os-panel" id="os-windows">
+        <h3 class="no-js-label">Windows (Preview)</h3>
+        <div class="segments format-tabs" id="windows-formats" role="tablist" aria-label="Windows package" hidden>
+          <button role="tab" id="tab-msi" aria-controls="msi">Installer (.msi)</button>
+          <button role="tab" id="tab-portable" aria-controls="portable">Portable (.exe)</button>
+        </div>
+
+        <div class="steps" id="msi">
+          <div class="dl-grid">
+            <div class="dl-actions">
+              <p class="dl-meta"><code data-template="Heaps-{v}-x64-setup.msi">Heaps-6.0.1-x64-setup.msi</code> · Windows 10 &amp; 11 (64-bit)</p>
+              <div class="downloads">
+                <a class="button" data-file="Heaps-{v}-x64-setup.msi" href="https://github.com/DanZne/heaps/releases/latest"><svg class="line-icon btn-icon" aria-hidden="true"><use href="#i-download"/></svg>Download the .msi</a>
+                <a class="button secondary" data-file="SHA256SUMS" href="https://github.com/DanZne/heaps/releases/latest">SHA256SUMS</a>
+              </div>
+              <p class="dl-note"><b>Preview.</b> Installs Heaps and its Windows service, with a Start Menu shortcut that resets the network rules. Runs VLESS, OpenVPN, and WireGuard. Not signed yet, so Windows warns about an unknown publisher.</p>
+            </div>
+            <div class="dl-verify">
+              <div class="command"><pre tabindex="0"><code data-template="Select-String -SimpleMatch &quot;Heaps-{v}-x64-setup.msi&quot; SHA256SUMS&#10;(Get-FileHash .\Heaps-{v}-x64-setup.msi).Hash">Select-String -SimpleMatch "Heaps-VERSION-x64-setup.msi" SHA256SUMS
+  (Get-FileHash .\Heaps-VERSION-x64-setup.msi).Hash</code></pre></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="steps" id="portable">
+
+          <div class="dl-grid">
+            <div class="dl-actions">
+              <p class="dl-meta"><code data-template="Heaps-{v}-x64-portable.exe">Heaps-6.0.1-x64-portable.exe</code> · Windows 10 &amp; 11 (64-bit, No install)</p>
+              <div class="downloads">
+                <a class="button" data-file="Heaps-{v}-x64-portable.exe" href="https://github.com/DanZne/heaps/releases/latest"><svg class="line-icon btn-icon" aria-hidden="true"><use href="#i-download"/></svg>Download the .exe</a>
+                <a class="button secondary" data-file="SHA256SUMS" href="https://github.com/DanZne/heaps/releases/latest">SHA256SUMS</a>
+              </div>
+              <p class="dl-note"><b>Preview.</b> No installation required; uses ephemeral WFP filters and cleans up on exit. Runs VLESS, OpenVPN, and WireGuard. Not signed yet, so Windows warns about an unknown publisher.</p>
+            </div>
+            <div class="dl-verify">
+              <div class="command"><pre tabindex="0"><code data-template="Select-String -SimpleMatch &quot;Heaps-{v}-x64-portable.exe&quot; SHA256SUMS&#10;(Get-FileHash .\Heaps-{v}-x64-portable.exe).Hash">Select-String -SimpleMatch "Heaps-VERSION-x64-portable.exe" SHA256SUMS
+  (Get-FileHash .\Heaps-VERSION-x64-portable.exe).Hash</code></pre></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="warning">
+        <svg class="line-icon warn-icon" aria-hidden="true"><use href="#i-alert"/></svg>
+        <p><b>Kill switch boundary.</b> Stopping the daemon itself removes its firewall rules, so stop VPN apps first or use <b>Stop everything</b>. After an unexpected crash, run <code>nhd --cleanup-network</code> (Linux) or <code>HeapsService.exe --cleanup-network</code> (Windows).</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-demo tour" id="demo" role="region" aria-label="Try Heaps">
   <div class="stage">
-    <div class="panel window" id="panel-try" data-note="Choose an app to move it, or switch a VPN off. This is a demo; it connects to nothing.">
+    <div class="panel window" id="panel-try" data-note="Drag or choose an app to move it, switch a VPN off to engage the kill switch, or click Connect directly. This demo runs locally in your browser and connects to nothing.">
       <div class="rail" aria-hidden="true">
         <div class="lights"><i></i><i></i><i></i></div>
         <span class="here"><svg class="line-icon"><use href="#i-vpns"/></svg>VPNs</span>
@@ -117,13 +195,16 @@ chmod +x Heaps-VERSION-x86_64.AppImage &amp;&amp;
       </div>
       <div class="page">
         <div class="page-head">
-          <div><h2>VPNs</h2><p id="count">2 of 3 connected</p></div>
+          <div><h3>VPNs</h3><p id="count">2 of 3 connected</p></div>
           <div class="toolbar" aria-hidden="true"><svg class="line-icon"><use href="#i-plus"/></svg><svg class="line-icon"><use href="#i-wheel"/></svg><svg class="line-icon"><use href="#i-power"/></svg></div>
         </div>
         <div class="group" id="board">
           <section class="lane on" data-id="work">
             <button class="switch" role="switch" aria-checked="true" aria-label="Work VPN"></button>
-            <div class="name"><h3>Work VPN <small>OpenVPN</small></h3><p class="state">Connected</p></div>
+            <div class="name">
+              <h3>Work VPN <small>OpenVPN</small></h3>
+              <div class="state-row"><p class="state">Connected</p><button type="button" class="release" hidden>Connect directly</button></div>
+            </div>
             <ul class="track">
               <li><button class="app" title="Firefox"><img src="assets/icons/firefox.svg" width="32" height="32" alt="Firefox"></button></li>
               <li><button class="app" title="Slack"><img src="assets/icons/slack.svg" width="32" height="32" alt="Slack"></button></li>
@@ -132,7 +213,10 @@ chmod +x Heaps-VERSION-x86_64.AppImage &amp;&amp;
           </section>
           <section class="lane on" data-id="personal">
             <button class="switch" role="switch" aria-checked="true" aria-label="Personal"></button>
-            <div class="name"><h3>Personal <small>VLESS</small></h3><p class="state">Connected</p></div>
+            <div class="name">
+              <h3>Personal <small>WireGuard</small></h3>
+              <div class="state-row"><p class="state">Connected</p><button type="button" class="release" hidden>Connect directly</button></div>
+            </div>
             <ul class="track">
               <li><button class="app" title="Telegram"><img src="assets/icons/telegram.svg" width="32" height="32" alt="Telegram"></button></li>
               <li><button class="app" title="Signal"><img src="assets/icons/signal.svg" width="32" height="32" alt="Signal"></button></li>
@@ -141,7 +225,10 @@ chmod +x Heaps-VERSION-x86_64.AppImage &amp;&amp;
           </section>
           <section class="lane" data-id="office">
             <button class="switch" role="switch" aria-checked="false" aria-label="Office"></button>
-            <div class="name"><h3>Office <small>AnyConnect</small></h3><p class="state">Disconnected</p></div>
+            <div class="name">
+              <h3>Office <small>AnyConnect</small></h3>
+              <div class="state-row"><p class="state">Disconnected</p><button type="button" class="release" hidden>Connect directly</button></div>
+            </div>
             <ul class="track">
               <li><button class="app stopped" title="Thunderbird"><img src="assets/icons/thunderbird.svg" width="32" height="32" alt="Thunderbird"></button></li>
             </ul>
@@ -160,7 +247,7 @@ chmod +x Heaps-VERSION-x86_64.AppImage &amp;&amp;
         </fieldset>
       </div>
     </div>
-    <div class="panel" id="panel-connections" data-note="Each connection of an app, live: the site, its route, and the amount of data. Nothing is saved, and HTTPS stays encrypted.">
+    <div class="panel" id="panel-connections" data-note="Each connection of an app, live: the site, its route, and the amount of data. Nothing is saved to disk, and HTTPS stays encrypted.">
       <picture>
         <source media="(max-width:700px) and (prefers-color-scheme:dark)" srcset="assets/connections-small-dark.webp" width="1280" height="1520">
         <source media="(max-width:700px)" srcset="assets/connections-small-light.webp" width="1280" height="1520">
@@ -168,7 +255,7 @@ chmod +x Heaps-VERSION-x86_64.AppImage &amp;&amp;
         <img src="assets/connections-light.webp" width="1600" height="1240" loading="lazy" alt="The connections of Firefox. Most go through Work VPN; two are marked Direct.">
       </picture>
     </div>
-    <div class="panel" id="panel-configs" data-note="The configs of a VLESS subscription, by country and speed. Choose one, and the VPN reconnects through it.">
+    <div class="panel" id="panel-configs" data-note="The configs of a VLESS subscription or Windscribe pool, grouped by country and measured latency. Choose one and the VPN switches in place.">
       <picture>
         <source media="(max-width:700px) and (prefers-color-scheme:dark)" srcset="assets/configs-small-dark.webp" width="1280" height="1520">
         <source media="(max-width:700px)" srcset="assets/configs-small-light.webp" width="1280" height="1520">
@@ -176,7 +263,7 @@ chmod +x Heaps-VERSION-x86_64.AppImage &amp;&amp;
         <img src="assets/configs-light.webp" width="1600" height="1240" loading="lazy" alt="The page of a VLESS VPN with its configs grouped by country, each with its ping.">
       </picture>
     </div>
-    <div class="panel" id="panel-reload" data-note="A VPN can look connected and carry nothing. Name a site that should answer, and Heaps reconnects when it stops.">
+    <div class="panel" id="panel-reload" data-note="A VPN can look connected and carry nothing. Name a site that should answer, and Heaps reconnects automatically while holding traffic.">
       <picture>
         <source media="(max-width:700px) and (prefers-color-scheme:dark)" srcset="assets/reload-small-dark.webp" width="1280" height="1520">
         <source media="(max-width:700px)" srcset="assets/reload-small-light.webp" width="1280" height="1520">
@@ -185,65 +272,327 @@ chmod +x Heaps-VERSION-x86_64.AppImage &amp;&amp;
       </picture>
     </div>
   </div>
-  <div class="segments" id="tabs" role="tablist" aria-label="Views of Heaps" hidden>
-    <button role="tab" id="tab-try" aria-controls="panel-try">Try it</button>
-    <button role="tab" id="tab-connections" aria-controls="panel-connections">Connections</button>
-    <button role="tab" id="tab-configs" aria-controls="panel-configs">Configs</button>
-    <button role="tab" id="tab-reload" aria-controls="panel-reload">Auto reload</button>
+    <div class="segments" id="tabs" role="tablist" aria-label="Views of Heaps" hidden>
+      <button role="tab" id="tab-try" aria-controls="panel-try">Try it</button>
+      <button role="tab" id="tab-connections" aria-controls="panel-connections">Connections</button>
+      <button role="tab" id="tab-configs" aria-controls="panel-configs">Configs</button>
+      <button role="tab" id="tab-reload" aria-controls="panel-reload">Auto reload</button>
+    </div>
+    <p id="note" role="status" aria-live="polite" aria-atomic="true"></p>
   </div>
-  <p id="note" role="status"></p>
 </section>
 
-<ul class="wrap features">
-  <li><h2>Only the apps you choose</h2><p>Each app uses at most one VPN. The rest of your computer is left alone.</p></li>
-  <li><h2>A kill switch for each app</h2><p>When its VPN drops, an app is blocked instead of leaking, until the VPN is back.</p></li>
-  <li><h2>Sites, in every app</h2><p>Give a site its own VPN, and every app on the computer uses it for that site. On Linux.</p></li>
-  <li><h2>Several VPNs at once</h2><p>OpenVPN, WireGuard, VLESS, Cisco AnyConnect, and FortiVPN, without the clients of Cisco or Fortinet.</p></li>
-  <li><h2>Windscribe server pools</h2><p>Import a provider’s servers, pick a country or the fastest city, and switch cities without a leak.</p></li>
-  <li><h2>Desktop and terminal</h2><p>VPNs and apps keep running when you close Heaps. Scripts use <code>nh</code>.</p></li>
-</ul>
+<!-- 2. Asymmetric 12-Col Capability Bento -->
+<section class="wrap section" id="capabilities" aria-labelledby="cap-title">
+  <div class="section-head">
+    <div>
+      <h2 id="cap-title">Built for predictable, leak-free routing</h2>
+      <p class="section-sub">Version 6 unifies a hardened cross-platform core with per-app kill switches, WireGuard, and atomic server switching.</p>
+    </div>
+  </div>
 
-<section class="wrap news-list" id="new" aria-labelledby="new-title">
-  <h2 id="new-title">New in version 6</h2>
-  <ul class="group">
-    <li><b>Kill switch.</b> Apps stay blocked when their VPN drops, reloads, switches servers, or is turned off while they run. <b>Connect directly</b> lets them out.</li>
-    <li><b>WireGuard.</b> Import a <code>.conf</code> file. Linux uses the kernel’s WireGuard when it has one.</li>
-    <li><b>Windscribe server pools.</b> Choose a country or the fastest city, and switch cities in place.</li>
-    <li><b>Windows preview.</b> A portable <code>.exe</code> with VLESS, OpenVPN, and WireGuard. Not yet tested on many computers: tell us what you find.</li>
-    <li><b>Safer daemon.</b> OpenVPN profiles are checked against an allowlist, and secret files must be private to you.</li>
-  </ul>
-  <p><a href="https://github.com/DanZne/heaps/releases">All release notes</a></p>
+  <div class="bento">
+    <!-- Row 1 Left (7-col focal): Interactive Kill Switch Card -->
+    <article class="bento-card bento-7 bento-focal">
+      <div class="bento-copy">
+        <h3>Fail-closed per-app kill switch</h3>
+        <p>When a VPN drops, auto-reloads, switches cities, or turns off while its apps stay open, Heaps blocks those apps in the OS firewall and flushes active connections until the VPN returns or you click <b>Connect directly</b>.</p>
+      </div>
+      <div class="ks-widget" id="ks-widget" data-state="connected">
+        <div class="segments" id="ks-tabs" role="group" aria-label="Kill switch state preview" hidden>
+          <button type="button" data-ks="connected" aria-pressed="true">Connected</button>
+          <button type="button" data-ks="blocked" aria-pressed="false">VPN dropped</button>
+          <button type="button" data-ks="direct" aria-pressed="false">Direct</button>
+        </div>
+        <div class="ks-conduit" aria-hidden="true">
+          <span class="ks-node">Assigned app</span>
+          <span class="ks-wire ks-wire-a"></span>
+          <span class="ks-barrier"></span>
+          <span class="ks-wire ks-wire-b"></span>
+          <span class="ks-node">Internet</span>
+        </div>
+        <p class="ks-status" id="ks-status" aria-live="polite">Traffic routed through tunnel · nftables on Linux, WFP on Windows</p>
+      </div>
+      <p class="bento-foot">Includes <code>nhd --cleanup-network</code> and <code>HeapsService.exe --cleanup-network</code> for emergency rule recovery.</p>
+    </article>
+
+    <!-- Row 1 Right (5-col): Interactive Windscribe City Switcher -->
+    <article class="bento-card bento-5">
+      <div class="bento-copy">
+        <h3>Windscribe server pools</h3>
+        <p>Import a provider bundle once, measure city latency in parallel, and switch cities in place while the kill switch holds packets during reconnect.</p>
+      </div>
+      <div class="ws-widget" id="ws-widget" data-state="connected">
+        <div class="ws-list" id="ws-list" role="group" aria-label="Windscribe city switch demo">
+          <span class="ws-indicator" aria-hidden="true"></span>
+          <button type="button" class="ws-row" data-city="Frankfurt" data-ms="18" aria-pressed="true">
+            <span class="ws-city"><i class="mark on" aria-hidden="true"></i>Frankfurt, DE</span>
+            <span class="ws-ms">18 ms</span>
+          </button>
+          <button type="button" class="ws-row" data-city="Zurich" data-ms="24" aria-pressed="false">
+            <span class="ws-city"><i class="mark" aria-hidden="true"></i>Zurich, CH</span>
+            <span class="ws-ms">24 ms</span>
+          </button>
+          <button type="button" class="ws-row" data-city="Tokyo" data-ms="142" aria-pressed="false">
+            <span class="ws-city"><i class="mark" aria-hidden="true"></i>Tokyo, JP</span>
+            <span class="ws-ms">142 ms</span>
+          </button>
+        </div>
+        <p class="ws-status" id="ws-status" aria-live="polite">Connected via Frankfurt · 18 ms · 0 packets leaked</p>
+      </div>
+    </article>
+
+    <!-- Row 2 Left (5-col): Multi-Protocol Engine -->
+    <article class="bento-card bento-5">
+      <div class="bento-copy">
+        <h3>Five protocols in one interface</h3>
+        <p>Run several VPNs side by side without vendor bloatware. On Linux, WireGuard prefers the kernel module and falls back to userspace automatically.</p>
+      </div>
+      <ul class="proto-list">
+        <li><b>WireGuard</b><span>Kernel <code>wgctrl</code> or in-process <code>wireguard-go</code>; zero shell hooks</span></li>
+        <li><b>OpenVPN</b><span>Strict daemon allowlist on Linux; built-in OpenVPN 3 on Windows</span></li>
+        <li><b>VLESS</b><span>Built-in <code>xray-core</code> with latency ping and country grouping</span></li>
+        <li><b>AnyConnect &amp; FortiVPN</b><span>Split-tunnel company networks with TOTP support on Linux</span></li>
+      </ul>
+    </article>
+
+    <!-- Row 2 Right (7-col): Security & Privilege Boundary Diagram -->
+    <article class="bento-card bento-7">
+      <div class="bento-copy">
+        <h3>Strict privilege boundary and zero telemetry</h3>
+        <p>The desktop and terminal apps never run as root. Only the local daemon manages routing, checking caller identity, profile allowlists, and owner-only <code>0600</code> secret files before every start.</p>
+      </div>
+      <div class="sec-well" role="img" aria-label="Privilege boundary diagram: unprivileged desktop and terminal apps communicate over an owner-gated IPC v12 socket with the privileged daemon.">
+        <div class="sec-node">
+          <b>Desktop &amp; CLI</b>
+          <span><code>heaps</code> · <code>nh</code></span>
+          <small>Unprivileged user</small>
+        </div>
+        <div class="sec-link">
+          <code>IPC v12</code>
+          <small>SO_PEERCRED · user SID</small>
+        </div>
+        <div class="sec-node sec-priv">
+          <b>Network Daemon</b>
+          <span><code>nhd</code> · <code>HeapsService</code></span>
+          <small>Allowlist · 0600 · No symlink</small>
+        </div>
+      </div>
+      <ul class="sec-facts">
+        <li>No accounts, analytics, or saved connection logs; optional startup check reads only <code>version.json</code> with no identifier.</li>
+        <li>Masked secret fields block copy/cut and scrub undo history so cleared WireGuard private keys cannot return with <code>Ctrl+Z</code>.</li>
+      </ul>
+    </article>
+  </div>
 </section>
 
-<section class="wrap how" aria-labelledby="how-title">
-  <h2 id="how-title">How it works on Linux</h2>
-  <ol class="group">
-    <li><h3>The app gets a group</h3><p>Heaps starts it in the systemd slice of its VPN.</p><code>nh-ovpn.slice</code></li>
-    <li><h3>Its traffic gets a mark</h3><p>An nftables rule marks what leaves that slice.</p><code>mark 0x4e01</code></li>
-    <li><h3>The mark picks the route</h3><p>A routing table for that mark leads into the VPN.</p><code>table 4201 → nhvpn0</code></li>
-  </ol>
+<!-- 3. Multi-OS Architecture Pipeline -->
+<section class="wrap section how" id="architecture" aria-labelledby="how-title">
+  <div class="section-head">
+    <div>
+      <h2 id="how-title">How it works under the hood</h2>
+      <p class="section-sub">Linux and Windows each use their own system firewall and routing, around one shared protocol and policy core.</p>
+    </div>
+    <div class="segments" id="how-tabs" role="tablist" aria-label="Platform architecture" hidden>
+      <button role="tab" id="how-tab-linux" aria-controls="how-linux">Linux</button>
+      <button role="tab" id="how-tab-windows" aria-controls="how-windows">Windows</button>
+    </div>
+  </div>
+
+  <div class="how-panel" id="how-linux">
+    <h3 class="no-js-label">Linux</h3>
+    <ol class="group">
+      <li><h3>The app gets a group</h3><p>Heaps launches the app in the systemd cgroup v2 slice assigned to its VPN and tracks recreated slices across sign-out and sign-in.</p><code>nh-ovpn.slice</code></li>
+      <li><h3>Its traffic gets a mark</h3><p>An nftables rule marks packets leaving that slice, while permanent <code>post_guard</code> chains block leaks during drops or switches.</p><code>mark 0x4e01</code></li>
+      <li><h3>The mark picks the route</h3><p>Policy rules at priorities 5000 to 5031 (coexisting below Tailscale) direct marked packets into the VPN routing table.</p><code>table 4201 → nhvpn0</code></li>
+    </ol>
+  </div>
+
+  <div class="how-panel" id="how-windows">
+    <h3 class="no-js-label">Windows</h3>
+    <ol class="group">
+      <li><h3>WFP matches the app</h3><p><code>HeapsService.exe</code> matches outbound flows by executable path and enforces a persistent 7-tier Windows Filtering Platform kill switch.</p><code>WFP 7-tier</code></li>
+      <li><h3>Packets enter Wintun</h3><p>Matched traffic enters a dedicated virtual Wintun adapter without shelling out to <code>netsh</code>, preserving per-user isolation via <code>wfp-owner.sid</code>.</p><code>Wintun</code></li>
+      <li><h3>gVisor forwards the tunnel</h3><p>An in-process pure-Go network stack dials directly over OpenVPN 3, WireGuard, or VLESS with zero local SOCKS proxy hop.</p><code>gVisor + vpnstack</code></li>
+    </ol>
+  </div>
+
 </section>
 
-<section class="wrap limitations" id="limitations" aria-labelledby="limitations-title">
-  <h2 id="limitations-title">Known limitations</h2>
-  <dl class="group">
-    <div><dt>Kill switch</dt><dd>It blocks the apps of a VPN, not the whole computer. Stopping the daemon removes its rules, so stop VPN apps first or use <b>Stop everything</b>.</dd></div>
-    <div><dt>IPv6, DNS, and Secure DNS</dt><dd>IPv6 is blocked for apps of full-tunnel VPNs. Apps look up names through your computer’s resolver, not their VPN, and browsers with Secure DNS bypass site lists. On Linux, VPNs do not connect while IPv6 is turned off in the kernel.</dd></div>
-    <div><dt>Snaps and Chromium-based apps</dt><dd>Snaps and apps like Chrome and Signal are routed a moment after they start, so their first connections can be direct.</dd></div>
-    <div><dt>AnyConnect and FortiVPN</dt><dd>Only your company’s networks go through them. Logins that need a browser or a client certificate are not supported.</dd></div>
-    <div><dt>Windows preview</dt><dd>Only VLESS, OpenVPN, and WireGuard; no sites or connection inspection yet. The <code>.exe</code> is not signed.</dd></div>
-    <div><dt>Root daemon and credentials</dt><dd>Heaps runs a daemon as root (<code>nhd</code>) or as a Windows service to manage routing. Saved VPN credentials are readable only by you, under <code>~/.config/heaps/</code> on Linux.</dd></div>
-    <div><dt>Platform requirements</dt><dd>Per-site routing requires <code>systemd-resolved</code> (not installed by default on Debian 12+). Screen readers are not yet supported.</dd></div>
-  </dl>
-  <p><a href="https://github.com/DanZne/heaps/blob/master/docs/user-guide.md#known-limitations">All known limitations</a></p>
+<!-- 4. Honest Platform Comparison Matrix -->
+<section class="wrap section" id="platforms" aria-labelledby="platforms-title">
+  <div class="section-head">
+    <div>
+      <h2 id="platforms-title">Platform comparison</h2>
+      <p class="section-sub">What works today on each operating system, including the limits of the Windows preview.</p>
+    </div>
+  </div>
+
+  <div class="matrix-wrap group">
+    <table class="matrix">
+      <thead>
+        <tr>
+          <th scope="col">Capability</th>
+          <th scope="col">Linux</th>
+          <th scope="col">Windows (Preview)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Release status</th>
+          <td><span class="cell-status"><svg class="line-icon st-ok" aria-hidden="true"><use href="#i-check"/></svg>Stable (x86_64)</span></td>
+          <td><span class="cell-status"><svg class="line-icon st-warn" aria-hidden="true"><use href="#i-alert"/></svg>Preview (Windows 10/11 x64)</span></td>
+        </tr>
+        <tr>
+          <th scope="row">VPN protocols</th>
+          <td>OpenVPN, WireGuard, VLESS, AnyConnect, FortiVPN</td>
+          <td>OpenVPN 3, WireGuard, VLESS</td>
+        </tr>
+        <tr>
+          <th scope="row">Per-app kill switch</th>
+          <td><span class="cell-status"><svg class="line-icon st-ok" aria-hidden="true"><use href="#i-check"/></svg>nftables + conntrack flush</span></td>
+          <td><span class="cell-status"><svg class="line-icon st-ok" aria-hidden="true"><use href="#i-check"/></svg>WFP 7-tier (persistent)</span></td>
+        </tr>
+        <tr>
+          <th scope="row">Windscribe server pools</th>
+          <td><span class="cell-status"><svg class="line-icon st-ok" aria-hidden="true"><use href="#i-check"/></svg>Atomic city switch</span></td>
+          <td><span class="cell-status"><svg class="line-icon st-ok" aria-hidden="true"><use href="#i-check"/></svg>Atomic city switch</span></td>
+        </tr>
+        <tr>
+          <th scope="row">Per-site routing &amp; live watch</th>
+          <td><span class="cell-status"><svg class="line-icon st-ok" aria-hidden="true"><use href="#i-check"/></svg>198.19.0.0/16 + inspection</span></td>
+          <td><span class="cell-status st-muted"><svg class="line-icon" aria-hidden="true"><use href="#i-minus"/></svg>Not yet</span></td>
+        </tr>
+        <tr>
+          <th scope="row">Desktop GUI, TUI &amp; CLI (<code>nh</code>)</th>
+          <td><span class="cell-status"><svg class="line-icon st-ok" aria-hidden="true"><use href="#i-check"/></svg>Wayland GUI, TUI, GNOME menu</span></td>
+          <td><span class="cell-status"><svg class="line-icon st-ok" aria-hidden="true"><use href="#i-check"/></svg>GUI, TUI, system tray</span></td>
+        </tr>
+        <tr>
+          <th scope="row">Packages &amp; signing</th>
+          <td><code>.deb</code> &amp; <code>AppImage</code> + <code>SHA256SUMS</code></td>
+          <td>Installer (<code>.msi</code>) and portable <code>.exe</code>, unsigned preview</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 5. Release notes -->
+<section class="wrap section" id="notes" aria-labelledby="notes-title">
+  <div class="section-head">
+    <div>
+      <h2 id="notes-title">What’s new</h2>
+      <p class="section-sub">The latest versions of Heaps. Heaps checks for updates and tells you when a new one is out.</p>
+    </div>
+    <a class="section-link" href="https://github.com/DanZne/heaps/releases">All releases</a>
+  </div>
+  <div class="notes">
+    <article class="note group">
+      <h3>Version 6.0.1 <span class="note-tag">Latest</span></h3>
+      <p class="note-date">December 2026</p>
+      <ul>
+        <li>A new website with an interactive routing demo, a light and dark theme, and downloads for each system.</li>
+        <li>A Windows installer (<code>.msi</code>), next to the portable <code>.exe</code>. Both are an unsigned preview.</li>
+        <li>Every change is now tested on Linux and Windows before release.</li>
+        <li>Fixes for tests that failed now and then on slow computers. The app works as in version 6.</li>
+      </ul>
+    </article>
+    <article class="note group">
+      <h3>Version 6</h3>
+      <p class="note-date">December 2026</p>
+      <ul>
+        <li>One shared core for Linux and the new Windows preview.</li>
+        <li>A kill switch for each VPN’s apps, on by default, that stays on after a crash.</li>
+        <li>WireGuard, and switching a VPN’s server without dropping its apps.</li>
+        <li>Security fixes: no way to run commands as root through crafted VPN profiles, and stricter checks on secret files.</li>
+      </ul>
+    </article>
+  </div>
+</section>
+
+<!-- 6. Scannable Expandable Known Limitations & FAQ -->
+<section class="wrap section" id="limitations" aria-labelledby="limitations-title">
+  <div class="section-head">
+    <div>
+      <h2 id="limitations-title">Known limitations</h2>
+      <p class="section-sub">Read these constraints before relying on Heaps for high-risk privacy.</p>
+    </div>
+    <a class="section-link" href="https://github.com/DanZne/heaps/blob/master/docs/user-guide.md#known-limitations">Full list in the user guide</a>
+  </div>
+
+  <div class="faq group">
+    <details open>
+      <summary><span>Kill switch scope and stopping the daemon</span><svg class="line-icon chev" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+      <div class="faq-body"><p>The kill switch blocks apps assigned to a VPN, not the whole computer. Stopping <code>nhd</code> or <code>HeapsService.exe</code> clears its rules, so stop VPN apps first or use <b>Stop everything</b>.</p></div>
+    </details>
+    <details>
+      <summary><span>IPv6, per-app DNS, and browser Secure DNS</span><svg class="line-icon chev" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+      <div class="faq-body"><p>IPv6 is blocked for apps of full-tunnel VPNs. Apps look up host names through your computer’s resolver rather than their VPN, and browsers with Secure DNS (DNS over HTTPS) bypass per-site lists. On Linux, VPNs do not connect when IPv6 is disabled in the kernel (<code>ipv6.disable=1</code>); nothing leaks.</p></div>
+    </details>
+    <details>
+      <summary><span>Snaps and Chromium-based browsers on Linux</span><svg class="line-icon chev" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+      <div class="faq-body"><p>Snaps and Chromium-based apps move into dynamic systemd scopes slightly after launch, so their earliest startup connections can leave directly before the scope is reported.</p></div>
+    </details>
+    <details>
+      <summary><span>AnyConnect and FortiVPN company tunnels</span><svg class="line-icon chev" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+      <div class="faq-body"><p>AnyConnect and FortiVPN are Linux-only and carry only the networks advertised by your company server; public sites open directly. Browser SSO logins and client certificates are not supported.</p></div>
+    </details>
+    <details>
+      <summary><span>Windows preview status</span><svg class="line-icon chev" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+      <div class="faq-body"><p>The Windows installer and portable <code>.exe</code> support VLESS, OpenVPN, and WireGuard, without per-site routing or connection inspection. They are not signed yet, so Windows warns about an unknown publisher, and they have not been tested on many computers yet: please report what you find.</p></div>
+    </details>
+    <details>
+      <summary><span>Credential storage, same-UID threat model, and accessibility</span><svg class="line-icon chev" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+      <div class="faq-body"><p>Saved VPN credentials live under strict per-user permissions (<code>0600</code> on Linux, an owner-only DACL on Windows). Heaps does not use the system keychain yet. It isolates the user-to-root and cross-user boundaries rather than malicious code already running as your own user. Screen readers are not yet supported in the desktop app.</p></div>
+    </details>
+  </div>
 </section>
 </main>
 
-<footer class="wrap">
-  <p>For Linux with systemd, cgroup v2, and Wayland, and Windows 10 and 11 as a preview, on 64-bit Intel and AMD.</p>
-  <nav aria-label="Footer"><a href="https://github.com/DanZne/heaps/blob/master/docs/user-guide.md">Guide</a> <a href="https://github.com/DanZne/heaps/issues">Report a problem</a></nav>
+<!-- 7. Mature 4-Column Editorial Footer -->
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href="./" aria-label="Heaps">
+        <svg viewBox="0 0 212 148" aria-hidden="true"><path d="M0 148V0h38v54h62V0h38v148h-38V88H38v60z"/><circle cx="189" cy="118" r="23"/></svg>
+        <span class="brand-name">Heaps</span>
+      </a>
+      <p>Per-app and per-site VPN routing for Linux, with a Windows preview. No accounts, no analytics, and verified checksums on every release.</p>
+      <p class="footer-legal">No license yet; all rights reserved.</p>
+    </div>
+    <div class="footer-col">
+      <h3>Product</h3>
+      <ul>
+        <li><a href="#demo">Try it</a></li>
+        <li><a href="#demo">Interactive demo</a></li>
+        <li><a href="#capabilities">Capabilities</a></li>
+        <li><a href="#architecture">Architecture</a></li>
+        <li><a href="#platforms">Platforms</a></li>
+        <li><a href="#notes">What’s new</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h3>Downloads</h3>
+      <ul>
+        <li><a href="#download" data-pick-os="linux">Linux (.deb &amp; AppImage)</a></li>
+        <li><a href="#download" data-pick-os="windows">Windows (.msi &amp; .exe)</a></li>
+        <li><a href="https://github.com/DanZne/heaps/releases">All releases &amp; notes</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h3>Docs &amp; Security</h3>
+      <ul>
+        <li><a href="https://github.com/DanZne/heaps/blob/master/docs/user-guide.md">User guide</a></li>
+        <li><a href="https://github.com/DanZne/heaps/blob/master/SECURITY.md">Security policy</a></li>
+        <li><a href="https://github.com/DanZne/heaps/security/advisories/new">Report a vulnerability</a></li>
+        <li><a href="https://github.com/DanZne/heaps/issues">Report a problem</a></li>
+        <li><a href="https://github.com/DanZne/heaps">GitHub</a></li>
+      </ul>
+    </div>
+  </div>
 </footer>
+
 <script src="main.js" defer></script>
-<script type="module" src="scene.js"></script>
 </body>
 </html>
