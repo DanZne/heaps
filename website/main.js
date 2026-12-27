@@ -180,6 +180,7 @@ if (detected.label && detectedNote) {
 }
 
 tabs(document.getElementById('linux-formats'), (panel, on) => { panel.hidden = !on; }, 0);
+tabs(document.getElementById('windows-formats'), (panel, on) => { panel.hidden = !on; }, 0);
 const sysIds = ['os-linux', 'os-windows'];
 const sysKeyToIndex = { linux: 0, windows: 1 };
 const sysTabs = tabs(document.getElementById('systems'), (panel, on) => {
