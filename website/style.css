@@ -310,13 +310,12 @@ header nav a[aria-current=true]::after{content:"";position:absolute;left:0;right
 /* The system picker: two cards with the logo of each system. */
 .os-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .os-tabs .seg-thumb{display:none}
-.os-tabs>button{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 14px;border:1.5px solid var(--line);border-radius:var(--group-r);background:var(--panel);color:var(--text);text-align:start;cursor:pointer;transition:border-color 140ms var(--ease),background-color 140ms var(--ease)}
+.os-tabs>button{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 14px;border:1.5px solid var(--line);border-radius:var(--group-r);background:var(--panel);color:var(--text);text-align:start;cursor:pointer;transition:border-color 140ms var(--ease),background-color 140ms var(--ease)}
 .os-tabs>button:hover{border-color:color-mix(in srgb,var(--brand) 50%,var(--line))}
 .os-tabs>[aria-selected=true]{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 9%,var(--panel))}
 .os-logo{flex:none;width:28px;height:28px;color:var(--strong)}
 .os-text{display:grid;gap:1px;line-height:1.25}
 .os-text b{font-size:15px;font-weight:600}
-.os-text small{font-size:12.5px;color:var(--grey)}
 .format-tabs{display:flex;width:100%;margin-bottom:14px}
 .format-tabs>:not(.seg-thumb){flex:1;min-height:38px;padding:0 12px;font-size:14px}
 .dl-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
