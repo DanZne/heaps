@@ -1,12 +1,11 @@
 /* The look of the desktop app: flat surfaces with a fine line around them, no
-   shadows and no gradients. See docs/ui.md. */
+   shadows and no gradients. */
 @font-face{font-family:Geist;font-weight:400;font-display:swap;src:url(assets/Geist-Regular.woff2) format("woff2")}
 @font-face{font-family:Geist;font-weight:600;font-display:swap;src:url(assets/Geist-SemiBold.woff2) format("woff2")}
 @font-face{font-family:Geist;font-weight:700;font-display:swap;src:url(assets/Geist-Bold.woff2) format("woff2")}
 @font-face{font-family:"Geist Mono";font-display:swap;src:url(assets/GeistMono-Regular.woff2) format("woff2")}
 
-/* ---- Tokens. The colors have the names and values of internal/gui/palette.go;
-   TestWebsiteColors compares them. */
+/* ---- Tokens */
 :root{
   color-scheme:light dark;
   --bg:light-dark(#ffffff,#0d1117);
@@ -84,14 +83,55 @@ nav{display:flex;gap:26px}
 nav a{display:inline-flex;align-items:center;min-height:var(--touch);color:var(--text);text-decoration:none}
 nav a:hover{color:var(--brand);text-decoration:underline}
 
-/* ---- First screen: the promise and the install steps, beside the tour */
-.hero{display:grid;grid-template:"promise tour" auto "install tour" 1fr/minmax(0,420px) minmax(0,1fr);gap:28px clamp(32px,4.5vw,72px);padding-top:clamp(8px,2vh,24px)}
+/* ---- First screen: the promise and the install steps, beside the animated scene */
+.hero{display:grid;grid-template:"promise scene" auto "install scene" 1fr/minmax(0,420px) minmax(0,1fr);gap:28px clamp(32px,4.5vw,72px);padding-top:clamp(8px,2vh,24px)}
 .promise{grid-area:promise}
 .promise p{margin-top:16px;font-size:18px}
+.promise .news{margin-top:12px;font-size:15px;color:var(--grey)}
+.promise .news a{color:var(--strong);font-weight:600}
 .install{grid-area:install}
-.tour{grid-area:tour}
-.tour>.segments{margin-top:16px}
-#note{margin-top:10px;min-height:3em;color:var(--grey)}
+
+/* The scene: an animated picture drawn by scene.js. Without JavaScript it is
+   the picture of the app. Flat, like the app: lines, surfaces, and dots. */
+.scene{grid-area:scene;position:relative;display:grid;align-content:start;gap:12px;margin:0}
+.scene-still img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:var(--window-r)}
+.scene.live .scene-still,.scene:not(.live) .hint{display:none}
+.scene>svg{display:block;width:100%;overflow:visible}
+.scene figcaption{color:var(--grey);font-size:15px}
+.scene-labels{position:absolute;inset:0 0 auto;pointer-events:none}
+.computer{fill:var(--side);stroke:var(--line)}
+.tile{fill:var(--bg);stroke:var(--line)}
+.tile.stopped,image.stopped{opacity:.4}
+.line{fill:none;stroke-width:2.5;stroke-linecap:round;transition:opacity .2s}
+.line.on{stroke:var(--connected)}
+.line.direct{stroke:var(--off)}
+.line.off{stroke:var(--off);stroke-dasharray:6 7}
+.line.stop{stroke:var(--yellow);stroke-width:3}
+.route{fill:none;stroke:none}
+.packet{fill:var(--brand);transition:opacity .2s}
+.packet.direct{fill:var(--grey)}
+.packet.blocked{fill:var(--yellow)}
+.globe{fill:var(--panel);stroke:var(--grey);stroke-width:1.5}
+.globe ellipse,.globe path{fill:none}
+/* Pointing at a VPN brings out its line. */
+.scene[data-lane] .line:not(.stop),.scene[data-lane] .packet{opacity:.25}
+.scene[data-lane=work] [data-lane=work],.scene[data-lane=personal] [data-lane=personal],.scene[data-lane=office] [data-lane=office]{opacity:1}
+.scene-tag{position:absolute;translate:-50% -50%;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;font-size:14px;line-height:1.2;color:var(--text)}
+.scene-tag small{color:var(--grey);font-size:13px}
+.scene-tag.quiet{color:var(--grey);font-size:13px}
+.scene-tag.direct{padding:0 10px;background:var(--bg);color:var(--grey);font-weight:600}
+.scene-tag.vpn{min-height:36px;padding:0 14px;border:1.5px solid var(--line);border-radius:var(--pill);background:var(--bg);pointer-events:auto;transition:background .15s}
+.scene-tag.vpn.off{border-style:dashed;border-color:var(--off)}
+.scene-tag.vpn.off b{color:var(--grey)}
+.scene-tag.vpn:hover{background:var(--raise)}
+.scene-tag .mark{width:9px;height:9px}
+.scene-tag.site{gap:5px;padding:3px 10px;border:1px solid var(--line);border-radius:var(--pill);background:var(--bg);font-size:13px}
+.scene-tag.site.blocked{color:var(--off);text-decoration:line-through}
+
+/* ---- Try it: the demo and the pictures of the app */
+.tour{display:grid;gap:20px;padding-top:var(--space)}
+.tour>.segments{justify-self:start}
+#note{min-height:3em;color:var(--grey)}
 
 /* Every view has the place of the tallest one, so nothing jumps. */
 .stage{display:grid;gap:20px;container-type:inline-size}
@@ -136,7 +176,7 @@ nav a:hover{color:var(--brand);text-decoration:underline}
 .app:hover{background:var(--raise)}
 .app[aria-pressed=true]{border-color:var(--brand)}
 .app:focus-visible{outline-offset:3px}
-.app.drag{z-index:3;cursor:grabbing}
+.app.drag{z-index:3;cursor:grabbing;will-change:transform}
 .track li:has(.drag){z-index:3;background:none}
 .lane.over::after{content:"";position:absolute;inset:3px 4px 3px -12px;border:2px solid var(--brand);border-radius:12px;pointer-events:none}
 .site{display:flex;align-items:center;gap:7px;height:32px;padding:0 13px;border:1px solid var(--line);border-radius:var(--pill);font-size:14px}
@@ -149,6 +189,10 @@ nav a:hover{color:var(--brand);text-decoration:underline}
 /* ---- Install */
 .steps{display:grid;gap:10px;margin-top:14px}
 .steps p{color:var(--grey);font-size:15px}
+.downloads{display:flex;flex-wrap:wrap;gap:8px}
+.downloads .button{flex:999 1 auto}
+.downloads .button.secondary{flex:1 0 auto;padding:0 18px;border:1px solid var(--line);background:var(--panel);color:var(--strong)}
+.downloads .button.secondary:hover{background:var(--raise)}
 .command{display:flex;align-items:start;gap:8px;padding-right:6px;border:1px solid var(--line);border-radius:var(--group-r);background:var(--panel)}
 .command pre{flex:1;overflow-x:auto;padding:15px 0 15px 16px;font-size:13px;border-radius:var(--group-r);color:var(--strong);line-height:24px}
 .command button{flex:none;min-width:80px;min-height:var(--touch);margin-top:5px;border:0;border-radius:var(--pill);background:var(--raise);color:var(--strong);font-size:15px;font-weight:600}
@@ -157,10 +201,12 @@ nav a:hover{color:var(--brand);text-decoration:underline}
 .warning a{color:var(--strong)}
 
 /* ---- Below the first screen */
-.features{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 36px;padding-top:clamp(28px,4vw,56px)}
+.features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 36px;padding-top:clamp(28px,4vw,56px)}
 .features h2{font-size:17px;font-weight:600;line-height:1.35;letter-spacing:0}
 .features p{margin-top:4px;color:var(--grey)}
-.how,.limitations{display:grid;gap:20px;padding-top:var(--space)}
+.how,.limitations,.news-list{display:grid;gap:20px;padding-top:var(--space)}
+.news-list ul{display:grid;gap:12px;padding:24px 28px;list-style:disc inside}
+.news-list li::marker{color:var(--connected)}
 .how ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:28px 0 28px 28px;overflow:hidden}
 .how li{position:relative;padding:28px 28px 0 0}
 .how li::before{content:"";position:absolute;inset:6px 0 auto;border-top:2px solid var(--connected)}
@@ -185,18 +231,28 @@ footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-betw
   .mover .segments{display:flex;width:100%}
   .mover .segments>*{flex:auto;padding:0 6px}
 }
+@container(max-width:420px){
+  .mover .segments{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:16px}
+  .lane .name p{white-space:normal}
+}
 
 /* On a laptop the whole first screen fits; the pictures lose their lower end. */
 @media(min-width:1081px){
   .js .panel{max-height:max(520px,calc(100vh - 236px))}
 }
+@media(min-width:1281px){
+  .tour .stage{max-width:1100px}
+}
 @media(max-width:1080px){
-  .hero{grid-template:"promise" "tour" "install"/minmax(0,1fr)}
+  .hero{grid-template:"promise" "scene" "install"/minmax(0,1fr)}
   .install{max-width:640px}
+  .scene{max-width:820px}
   .features{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:700px){
   .promise p{font-size:17px}
+  .scene-tag{font-size:13px}
+  .scene-tag.vpn{min-height:32px;padding:0 10px}
   nav{gap:18px}
   .how ol,.limitations dl{grid-template-columns:minmax(0,1fr)}
   .how ol{padding:24px 20px}
@@ -206,12 +262,15 @@ footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-betw
   .how li:last-child::before{bottom:auto;height:14px}
   .how li::after{top:5px}
   .limitations dl{padding:0 20px}
+  .news-list ul{padding:20px}
   .limitations dl div+div{border-top:1px solid var(--line)}
   .tour>.segments,.install .segments{display:flex}
+  .tour>.segments{justify-self:stretch}
   .tour>.segments>*,.install .segments>*{flex:auto;padding:0 8px;font-size:15px}
 }
 @media(max-width:480px){
   .features{grid-template-columns:minmax(0,1fr)}
+  .tour>.segments{flex-wrap:wrap;border-radius:16px}
   .tour>.segments>*{padding:0 5px;font-size:14px}
 }
 @media(max-width:380px){
