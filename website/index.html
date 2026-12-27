@@ -2,17 +2,21 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Heaps for Linux</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Heaps: send each app through its own VPN</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Heaps sends the apps and sites you choose through OpenVPN, VLESS, Cisco AnyConnect, or FortiVPN. Everything else on your Linux computer connects as usual.">
+<meta name="description" content="Heaps sends the apps and sites you choose through OpenVPN, WireGuard, VLESS, Cisco AnyConnect, or FortiVPN, with a kill switch. Everything else on your computer connects as usual. For Linux, with a Windows preview.">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Heaps for Linux">
+<meta property="og:title" content="Heaps">
 <meta property="og:description" content="Send each app through its own VPN.">
 <meta property="og:url" content="https://danzne.github.io/heaps/">
 <link rel="canonical" href="https://danzne.github.io/heaps/">
 <link rel="icon" href="assets/heaps.svg" type="image/svg+xml">
+<link rel="preload" href="assets/Geist-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/Geist-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -45,130 +49,174 @@
 <div class="wrap hero">
   <section class="promise">
     <h1>Send each app through its own VPN</h1>
-    <p>Your work browser takes the office VPN, your chat takes another, your music takes none. Everything else on your Linux computer connects as usual.</p>
+    <p>Your work browser takes the office VPN, your chat takes another, your music takes none. Everything else on your computer connects as usual.</p>
+    <p class="news"><a href="#new">New in version 6:</a> WireGuard, Windscribe server pools, a kill switch, and a Windows preview.</p>
   </section>
 
-  <section class="tour" aria-label="Tour of Heaps">
-    <div class="stage">
-      <div class="panel window" id="panel-try" data-note="Choose an app to move it, or switch a VPN off. This is a demo; it connects to nothing.">
-        <div class="rail" aria-hidden="true">
-          <div class="lights"><i></i><i></i><i></i></div>
-          <span class="here"><svg class="line-icon"><use href="#i-vpns"/></svg>VPNs</span>
-          <span><svg class="line-icon"><use href="#i-apps"/></svg>Apps</span>
-          <span><svg class="line-icon"><use href="#i-models"/></svg>Models</span>
-          <span class="vpn" data-for="work"><i class="mark on"></i>Work VPN</span>
-          <span class="vpn" data-for="personal"><i class="mark on"></i>Personal</span>
-          <span class="vpn" data-for="office"><i class="mark"></i>Office</span>
-          <span class="daemon"><i class="mark on"></i>Daemon</span>
-        </div>
-        <div class="page">
-          <div class="page-head">
-            <div><h2>VPNs</h2><p id="count">2 of 3 connected</p></div>
-            <div class="toolbar" aria-hidden="true"><svg class="line-icon"><use href="#i-plus"/></svg><svg class="line-icon"><use href="#i-wheel"/></svg><svg class="line-icon"><use href="#i-power"/></svg></div>
-          </div>
-          <div class="group" id="board">
-            <section class="lane on" data-id="work">
-              <button class="switch" role="switch" aria-checked="true" aria-label="Work VPN"></button>
-              <div class="name"><h3>Work VPN <small>OpenVPN</small></h3><p class="state">Connected</p></div>
-              <ul class="track">
-                <li><button class="app" title="Firefox"><img src="assets/icons/firefox.svg" width="32" height="32" alt="Firefox"></button></li>
-                <li><button class="app" title="Slack"><img src="assets/icons/slack.svg" width="32" height="32" alt="Slack"></button></li>
-                <li class="site"><svg class="line-icon" aria-hidden="true"><use href="#i-globe"/></svg>jira</li>
-              </ul>
-            </section>
-            <section class="lane on" data-id="personal">
-              <button class="switch" role="switch" aria-checked="true" aria-label="Personal"></button>
-              <div class="name"><h3>Personal <small>VLESS</small></h3><p class="state">Connected</p></div>
-              <ul class="track">
-                <li><button class="app" title="Telegram"><img src="assets/icons/telegram.svg" width="32" height="32" alt="Telegram"></button></li>
-                <li><button class="app" title="Signal"><img src="assets/icons/signal.svg" width="32" height="32" alt="Signal"></button></li>
-                <li class="site"><svg class="line-icon" aria-hidden="true"><use href="#i-globe"/></svg>youtube</li>
-              </ul>
-            </section>
-            <section class="lane" data-id="office">
-              <button class="switch" role="switch" aria-checked="false" aria-label="Office"></button>
-              <div class="name"><h3>Office <small>AnyConnect</small></h3><p class="state">Disconnected</p></div>
-              <ul class="track">
-                <li><button class="app stopped" title="Thunderbird"><img src="assets/icons/thunderbird.svg" width="32" height="32" alt="Thunderbird"></button></li>
-              </ul>
-            </section>
-            <section class="lane direct" data-id="direct">
-              <div class="name"><h3>No VPN</h3><p>Everything else goes direct</p></div>
-              <ul class="track">
-                <li><button class="app" title="Spotify"><img src="assets/icons/spotify.svg" width="32" height="32" alt="Spotify"></button></li>
-                <li><button class="app" title="VS Code"><img src="assets/icons/vscode.svg" width="32" height="32" alt="VS Code"></button></li>
-              </ul>
-            </section>
-          </div>
-          <fieldset class="group mover" id="mover" hidden>
-            <legend><img id="picked-icon" src="assets/icons/firefox.svg" width="24" height="24" alt=""><span><b id="picked-name">Firefox</b> goes through</span></legend>
-            <div class="segments" id="routes"></div>
-          </fieldset>
-        </div>
-      </div>
-      <div class="panel" id="panel-connections" data-note="Each connection of an app, live: the site, its route, and the amount of data. Nothing is saved, and HTTPS stays encrypted.">
-        <picture>
-          <source media="(max-width:700px) and (prefers-color-scheme:dark)" srcset="assets/connections-small-dark.webp" width="1280" height="1520">
-          <source media="(max-width:700px)" srcset="assets/connections-small-light.webp" width="1280" height="1520">
-          <source media="(prefers-color-scheme:dark)" srcset="assets/connections-dark.webp">
-          <img src="assets/connections-light.webp" width="1600" height="1240" loading="lazy" alt="The connections of Firefox. Most go through Work VPN; two are marked Direct.">
-        </picture>
-      </div>
-      <div class="panel" id="panel-configs" data-note="The configs of a VLESS subscription, by country and speed. Choose one, and the VPN reconnects through it.">
-        <picture>
-          <source media="(max-width:700px) and (prefers-color-scheme:dark)" srcset="assets/configs-small-dark.webp" width="1280" height="1520">
-          <source media="(max-width:700px)" srcset="assets/configs-small-light.webp" width="1280" height="1520">
-          <source media="(prefers-color-scheme:dark)" srcset="assets/configs-dark.webp">
-          <img src="assets/configs-light.webp" width="1600" height="1240" loading="lazy" alt="The page of a VLESS VPN with its configs grouped by country, each with its ping.">
-        </picture>
-      </div>
-      <div class="panel" id="panel-reload" data-note="A VPN can look connected and carry nothing. Name a site that should answer, and Heaps reconnects when it stops.">
-        <picture>
-          <source media="(max-width:700px) and (prefers-color-scheme:dark)" srcset="assets/reload-small-dark.webp" width="1280" height="1520">
-          <source media="(max-width:700px)" srcset="assets/reload-small-light.webp" width="1280" height="1520">
-          <source media="(prefers-color-scheme:dark)" srcset="assets/reload-dark.webp">
-          <img src="assets/reload-light.webp" width="1600" height="1240" loading="lazy" alt="The page of an OpenVPN VPN. Auto reload is on and tests example.com, with a limit of 5 minutes.">
-        </picture>
-      </div>
-    </div>
-    <div class="segments" id="tabs" role="tablist" aria-label="Views of Heaps" hidden>
-      <button role="tab" id="tab-try" aria-controls="panel-try">Try it</button>
-      <button role="tab" id="tab-connections" aria-controls="panel-connections">Connections</button>
-      <button role="tab" id="tab-configs" aria-controls="panel-configs">Configs</button>
-      <button role="tab" id="tab-reload" aria-controls="panel-reload">Auto reload</button>
-    </div>
-    <p id="note" role="status"></p>
-  </section>
+  <figure class="scene" id="scene">
+    <picture class="scene-still">
+      <source media="(prefers-color-scheme:dark)" srcset="assets/vpns-dark.webp">
+      <img src="assets/vpns-light.webp" width="1600" height="1240" alt="The VPNs page of Heaps: Work VPN and Personal are connected, Office is off, and each has its apps and sites on its line.">
+    </picture>
+    <svg aria-hidden="true" hidden></svg>
+    <div class="scene-labels"></div>
+    <figcaption>Each line is a VPN, with its apps and sites on it. <span class="hint">Switch a VPN off to see the kill switch hold its apps.</span></figcaption>
+  </figure>
 
   <section class="install" id="install" aria-label="Install Heaps">
     <div class="segments" id="systems" role="tablist" aria-label="Your system" hidden>
       <button role="tab" id="tab-deb" aria-controls="deb">Ubuntu, Debian</button>
       <button role="tab" id="tab-appimage" aria-controls="appimage">Other Linux</button>
+      <button role="tab" id="tab-windows" aria-controls="windows">Windows</button>
     </div>
     <div class="steps" id="deb">
-      <a class="button" data-file="heaps_{v}_amd64.deb" href="https://github.com/DanZne/heaps/releases/latest">Download the .deb</a>
-      <div class="command"><pre tabindex="0"><code>sudo apt install ./heaps_*_amd64.deb</code></pre></div>
-      <p>Run this where you saved the file, then open Heaps from your app menu. For Ubuntu 22.04, Debian 12, or newer.</p>
+      <div class="downloads">
+        <a class="button" data-file="heaps_{v}_amd64.deb" href="https://github.com/DanZne/heaps/releases/latest">Download the .deb</a>
+        <a class="button secondary" data-file="SHA256SUMS" href="https://github.com/DanZne/heaps/releases/latest">SHA256SUMS</a>
+      </div>
+      <div class="command"><pre tabindex="0"><code data-template="grep -F &quot;heaps_{v}_amd64.deb&quot; SHA256SUMS | sha256sum -c - &amp;&amp;&#10;sudo apt install ./heaps_{v}_amd64.deb">grep -F "heaps_VERSION_amd64.deb" SHA256SUMS | sha256sum -c - &amp;&amp;
+sudo apt install ./heaps_VERSION_amd64.deb</code></pre></div>
+      <p>Save both files to the same folder, verify the checksum, and install. Heaps runs a root daemon (<code>nhd</code>) via <code>pkexec</code>. For Ubuntu 22.04, Debian 12, or newer.</p>
     </div>
     <div class="steps" id="appimage">
-      <a class="button" data-file="Heaps-{v}-x86_64.AppImage" href="https://github.com/DanZne/heaps/releases/latest">Download the AppImage</a>
-      <div class="command"><pre tabindex="0"><code>chmod +x Heaps-*-x86_64.AppImage
-./Heaps-*-x86_64.AppImage --install</code></pre></div>
-      <p>This adds Heaps to your app menu. First install <code>nftables</code>, <code>iproute2</code>, <code>pkexec</code>, and <code>openvpn</code> or <code>openconnect</code>.</p>
+      <div class="downloads">
+        <a class="button" data-file="Heaps-{v}-x86_64.AppImage" href="https://github.com/DanZne/heaps/releases/latest">Download the AppImage</a>
+        <a class="button secondary" data-file="SHA256SUMS" href="https://github.com/DanZne/heaps/releases/latest">SHA256SUMS</a>
+      </div>
+      <div class="command"><pre tabindex="0"><code data-template="grep -F &quot;Heaps-{v}-x86_64.AppImage&quot; SHA256SUMS | sha256sum -c - &amp;&amp;&#10;chmod +x Heaps-{v}-x86_64.AppImage &amp;&amp;&#10;./Heaps-{v}-x86_64.AppImage --install">grep -F "Heaps-VERSION-x86_64.AppImage" SHA256SUMS | sha256sum -c - &amp;&amp;
+chmod +x Heaps-VERSION-x86_64.AppImage &amp;&amp;
+./Heaps-VERSION-x86_64.AppImage --install</code></pre></div>
+      <p>Save both files to the same folder, verify the checksum, and install to your app menu. Heaps runs a root daemon (<code>nhd</code>) via <code>pkexec</code>. First install <code>nftables</code>, <code>iproute2</code>, <code>pkexec</code>, and <code>openvpn</code> or <code>openconnect</code>.</p>
     </div>
-    <p class="warning"><svg viewBox="0 0 20 18" aria-hidden="true"><path d="M10 0l10 18H0z"/></svg><span><b>No kill switch for apps.</b> If a VPN drops, its apps connect directly. <a href="#limitations">Known limitations</a></span></p>
+    <div class="steps" id="windows">
+      <div class="downloads">
+        <a class="button" data-file="Heaps-{v}-x64-portable.exe" href="https://github.com/DanZne/heaps/releases/latest">Download the .exe</a>
+        <a class="button secondary" data-file="SHA256SUMS" href="https://github.com/DanZne/heaps/releases/latest">SHA256SUMS</a>
+      </div>
+      <div class="command"><pre tabindex="0"><code data-template="Select-String -SimpleMatch &quot;Heaps-{v}-x64-portable.exe&quot; SHA256SUMS&#10;(Get-FileHash .\Heaps-{v}-x64-portable.exe).Hash">Select-String -SimpleMatch "Heaps-VERSION-x64-portable.exe" SHA256SUMS
+(Get-FileHash .\Heaps-VERSION-x64-portable.exe).Hash</code></pre></div>
+      <p><b>Preview.</b> Save both files to the same folder, check in PowerShell that the two checksums match, and open the <code>.exe</code>. It needs no installation and runs VLESS, OpenVPN, and WireGuard. It is not signed yet, so Windows warns about an unknown publisher. For Windows 10 and 11, 64-bit.</p>
+    </div>
+    <p class="warning"><svg viewBox="0 0 20 18" aria-hidden="true"><path d="M10 0l10 18H0z"/></svg><span><b>Kill switch on.</b> When a VPN drops or reconnects, its apps stay blocked until it is back or you let them connect directly. <a href="#limitations">Known limitations</a></span></p>
   </section>
 </div>
 
+<section class="wrap tour" id="try" aria-labelledby="try-title">
+<h2 id="try-title">Try it</h2>
+  <div class="stage">
+    <div class="panel window" id="panel-try" data-note="Choose an app to move it, or switch a VPN off. This is a demo; it connects to nothing.">
+      <div class="rail" aria-hidden="true">
+        <div class="lights"><i></i><i></i><i></i></div>
+        <span class="here"><svg class="line-icon"><use href="#i-vpns"/></svg>VPNs</span>
+        <span><svg class="line-icon"><use href="#i-apps"/></svg>Apps</span>
+        <span><svg class="line-icon"><use href="#i-models"/></svg>Models</span>
+        <span class="vpn" data-for="work"><i class="mark on"></i>Work VPN</span>
+        <span class="vpn" data-for="personal"><i class="mark on"></i>Personal</span>
+        <span class="vpn" data-for="office"><i class="mark"></i>Office</span>
+        <span class="daemon"><i class="mark on"></i>Daemon</span>
+      </div>
+      <div class="page">
+        <div class="page-head">
+          <div><h2>VPNs</h2><p id="count">2 of 3 connected</p></div>
+          <div class="toolbar" aria-hidden="true"><svg class="line-icon"><use href="#i-plus"/></svg><svg class="line-icon"><use href="#i-wheel"/></svg><svg class="line-icon"><use href="#i-power"/></svg></div>
+        </div>
+        <div class="group" id="board">
+          <section class="lane on" data-id="work">
+            <button class="switch" role="switch" aria-checked="true" aria-label="Work VPN"></button>
+            <div class="name"><h3>Work VPN <small>OpenVPN</small></h3><p class="state">Connected</p></div>
+            <ul class="track">
+              <li><button class="app" title="Firefox"><img src="assets/icons/firefox.svg" width="32" height="32" alt="Firefox"></button></li>
+              <li><button class="app" title="Slack"><img src="assets/icons/slack.svg" width="32" height="32" alt="Slack"></button></li>
+              <li class="site"><svg class="line-icon" aria-hidden="true"><use href="#i-globe"/></svg>jira</li>
+            </ul>
+          </section>
+          <section class="lane on" data-id="personal">
+            <button class="switch" role="switch" aria-checked="true" aria-label="Personal"></button>
+            <div class="name"><h3>Personal <small>VLESS</small></h3><p class="state">Connected</p></div>
+            <ul class="track">
+              <li><button class="app" title="Telegram"><img src="assets/icons/telegram.svg" width="32" height="32" alt="Telegram"></button></li>
+              <li><button class="app" title="Signal"><img src="assets/icons/signal.svg" width="32" height="32" alt="Signal"></button></li>
+              <li class="site"><svg class="line-icon" aria-hidden="true"><use href="#i-globe"/></svg>youtube</li>
+            </ul>
+          </section>
+          <section class="lane" data-id="office">
+            <button class="switch" role="switch" aria-checked="false" aria-label="Office"></button>
+            <div class="name"><h3>Office <small>AnyConnect</small></h3><p class="state">Disconnected</p></div>
+            <ul class="track">
+              <li><button class="app stopped" title="Thunderbird"><img src="assets/icons/thunderbird.svg" width="32" height="32" alt="Thunderbird"></button></li>
+            </ul>
+          </section>
+          <section class="lane direct" data-id="direct">
+            <div class="name"><h3>No VPN</h3><p>Everything else goes direct</p></div>
+            <ul class="track">
+              <li><button class="app" title="Spotify"><img src="assets/icons/spotify.svg" width="32" height="32" alt="Spotify"></button></li>
+              <li><button class="app" title="VS Code"><img src="assets/icons/vscode.svg" width="32" height="32" alt="VS Code"></button></li>
+            </ul>
+          </section>
+        </div>
+        <fieldset class="group mover" id="mover" hidden>
+          <legend><img id="picked-icon" src="assets/icons/firefox.svg" width="24" height="24" alt=""><span><b id="picked-name">Firefox</b> goes through</span></legend>
+          <div class="segments" id="routes"></div>
+        </fieldset>
+      </div>
+    </div>
+    <div class="panel" id="panel-connections" data-note="Each connection of an app, live: the site, its route, and the amount of data. Nothing is saved, and HTTPS stays encrypted.">
+      <picture>
+        <source media="(max-width:700px) and (prefers-color-scheme:dark)" srcset="assets/connections-small-dark.webp" width="1280" height="1520">
+        <source media="(max-width:700px)" srcset="assets/connections-small-light.webp" width="1280" height="1520">
+        <source media="(prefers-color-scheme:dark)" srcset="assets/connections-dark.webp">
+        <img src="assets/connections-light.webp" width="1600" height="1240" loading="lazy" alt="The connections of Firefox. Most go through Work VPN; two are marked Direct.">
+      </picture>
+    </div>
+    <div class="panel" id="panel-configs" data-note="The configs of a VLESS subscription, by country and speed. Choose one, and the VPN reconnects through it.">
+      <picture>
+        <source media="(max-width:700px) and (prefers-color-scheme:dark)" srcset="assets/configs-small-dark.webp" width="1280" height="1520">
+        <source media="(max-width:700px)" srcset="assets/configs-small-light.webp" width="1280" height="1520">
+        <source media="(prefers-color-scheme:dark)" srcset="assets/configs-dark.webp">
+        <img src="assets/configs-light.webp" width="1600" height="1240" loading="lazy" alt="The page of a VLESS VPN with its configs grouped by country, each with its ping.">
+      </picture>
+    </div>
+    <div class="panel" id="panel-reload" data-note="A VPN can look connected and carry nothing. Name a site that should answer, and Heaps reconnects when it stops.">
+      <picture>
+        <source media="(max-width:700px) and (prefers-color-scheme:dark)" srcset="assets/reload-small-dark.webp" width="1280" height="1520">
+        <source media="(max-width:700px)" srcset="assets/reload-small-light.webp" width="1280" height="1520">
+        <source media="(prefers-color-scheme:dark)" srcset="assets/reload-dark.webp">
+        <img src="assets/reload-light.webp" width="1600" height="1240" loading="lazy" alt="The page of an OpenVPN VPN. Auto reload is on and tests example.com, with a limit of 5 minutes.">
+      </picture>
+    </div>
+  </div>
+  <div class="segments" id="tabs" role="tablist" aria-label="Views of Heaps" hidden>
+    <button role="tab" id="tab-try" aria-controls="panel-try">Try it</button>
+    <button role="tab" id="tab-connections" aria-controls="panel-connections">Connections</button>
+    <button role="tab" id="tab-configs" aria-controls="panel-configs">Configs</button>
+    <button role="tab" id="tab-reload" aria-controls="panel-reload">Auto reload</button>
+  </div>
+  <p id="note" role="status"></p>
+</section>
+
 <ul class="wrap features">
   <li><h2>Only the apps you choose</h2><p>Each app uses at most one VPN. The rest of your computer is left alone.</p></li>
-  <li><h2>Sites, in every app</h2><p>Give a site its own VPN, and every app on the computer uses it for that site.</p></li>
-  <li><h2>Several VPNs at once</h2><p>OpenVPN, VLESS, Cisco AnyConnect, and FortiVPN, without the clients of Cisco or Fortinet.</p></li>
+  <li><h2>A kill switch for each app</h2><p>When its VPN drops, an app is blocked instead of leaking, until the VPN is back.</p></li>
+  <li><h2>Sites, in every app</h2><p>Give a site its own VPN, and every app on the computer uses it for that site. On Linux.</p></li>
+  <li><h2>Several VPNs at once</h2><p>OpenVPN, WireGuard, VLESS, Cisco AnyConnect, and FortiVPN, without the clients of Cisco or Fortinet.</p></li>
+  <li><h2>Windscribe server pools</h2><p>Import a provider’s servers, pick a country or the fastest city, and switch cities without a leak.</p></li>
   <li><h2>Desktop and terminal</h2><p>VPNs and apps keep running when you close Heaps. Scripts use <code>nh</code>.</p></li>
 </ul>
 
+<section class="wrap news-list" id="new" aria-labelledby="new-title">
+  <h2 id="new-title">New in version 6</h2>
+  <ul class="group">
+    <li><b>Kill switch.</b> Apps stay blocked when their VPN drops, reloads, switches servers, or is turned off while they run. <b>Connect directly</b> lets them out.</li>
+    <li><b>WireGuard.</b> Import a <code>.conf</code> file. Linux uses the kernel’s WireGuard when it has one.</li>
+    <li><b>Windscribe server pools.</b> Choose a country or the fastest city, and switch cities in place.</li>
+    <li><b>Windows preview.</b> A portable <code>.exe</code> with VLESS, OpenVPN, and WireGuard. Not yet tested on many computers: tell us what you find.</li>
+    <li><b>Safer daemon.</b> OpenVPN profiles are checked against an allowlist, and secret files must be private to you.</li>
+  </ul>
+  <p><a href="https://github.com/DanZne/heaps/releases">All release notes</a></p>
+</section>
+
 <section class="wrap how" aria-labelledby="how-title">
-  <h2 id="how-title">How it works</h2>
+  <h2 id="how-title">How it works on Linux</h2>
   <ol class="group">
     <li><h3>The app gets a group</h3><p>Heaps starts it in the systemd slice of its VPN.</p><code>nh-ovpn.slice</code></li>
     <li><h3>Its traffic gets a mark</h3><p>An nftables rule marks what leaves that slice.</p><code>mark 0x4e01</code></li>
@@ -179,19 +227,23 @@
 <section class="wrap limitations" id="limitations" aria-labelledby="limitations-title">
   <h2 id="limitations-title">Known limitations</h2>
   <dl class="group">
-    <div><dt>No kill switch for apps</dt><dd>When a VPN drops, its apps connect directly until it is back or you stop them. Do not rely on Heaps where a leak would put you at risk. Sites are blocked instead.</dd></div>
-    <div><dt>IPv6 and DNS</dt><dd>IPv6 is blocked for apps in a VPN; they use IPv4. The names that apps look up do not go through their VPN.</dd></div>
+    <div><dt>Kill switch</dt><dd>It blocks the apps of a VPN, not the whole computer. Stopping the daemon removes its rules, so stop VPN apps first or use <b>Stop everything</b>.</dd></div>
+    <div><dt>IPv6, DNS, and Secure DNS</dt><dd>IPv6 is blocked for apps of full-tunnel VPNs. Apps look up names through your computer’s resolver, not their VPN, and browsers with Secure DNS bypass site lists. On Linux, VPNs do not connect while IPv6 is turned off in the kernel.</dd></div>
     <div><dt>Snaps and Chromium-based apps</dt><dd>Snaps and apps like Chrome and Signal are routed a moment after they start, so their first connections can be direct.</dd></div>
     <div><dt>AnyConnect and FortiVPN</dt><dd>Only your company’s networks go through them. Logins that need a browser or a client certificate are not supported.</dd></div>
+    <div><dt>Windows preview</dt><dd>Only VLESS, OpenVPN, and WireGuard; no sites or connection inspection yet. The <code>.exe</code> is not signed.</dd></div>
+    <div><dt>Root daemon and credentials</dt><dd>Heaps runs a daemon as root (<code>nhd</code>) or as a Windows service to manage routing. Saved VPN credentials are readable only by you, under <code>~/.config/heaps/</code> on Linux.</dd></div>
+    <div><dt>Platform requirements</dt><dd>Per-site routing requires <code>systemd-resolved</code> (not installed by default on Debian 12+). Screen readers are not yet supported.</dd></div>
   </dl>
   <p><a href="https://github.com/DanZne/heaps/blob/master/docs/user-guide.md#known-limitations">All known limitations</a></p>
 </section>
 </main>
 
 <footer class="wrap">
-  <p>For Linux with systemd, cgroup v2, and Wayland, on 64-bit Intel and AMD</p>
+  <p>For Linux with systemd, cgroup v2, and Wayland, and Windows 10 and 11 as a preview, on 64-bit Intel and AMD.</p>
   <nav aria-label="Footer"><a href="https://github.com/DanZne/heaps/blob/master/docs/user-guide.md">Guide</a> <a href="https://github.com/DanZne/heaps/issues">Report a problem</a></nav>
 </footer>
-<script src="main.js"></script>
+<script src="main.js" defer></script>
+<script type="module" src="scene.js"></script>
 </body>
 </html>
