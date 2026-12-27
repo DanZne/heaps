@@ -1,23 +1,19 @@
-// The animated picture at the top of the page: this computer with its apps on
-// the left, a line for each VPN, and the internet on the right. Apps send small
-// packets along the line of their VPN.
-//
-// The demo (#board in index.html) is the source of truth. The scene reads its
-// VPNs, apps, and sites from there and draws them again whenever the demo
-// changes. A VPN's label in the scene presses that VPN's switch in the demo, so
-// both always agree, and the demo stays the version for screen readers.
-//
-// It is drawn in SVG at the size of the figure, so text and logos keep their
-// size on every screen. The colors come from style.css. Without JavaScript the
-// picture inside the figure stays.
+// Wide interactive SVG routing workbench at the top of the page.
+// Reads VPNs, apps, sites, and kill-switch release state from #board (the single
+// source of truth), renders cubic Bezier lanes over a subtle dot grid, animates
+// 60 FPS packets with subtle trailing dots and kill-switch impact ripples, and
+// syncs bidirectionally with the scenario bar and demo window.
 
 const figure = document.getElementById('scene');
-const svg = figure.querySelector('svg');
-const labels = figure.querySelector('.scene-labels');
+const canvas = figure.querySelector('.scene-canvas');
+const svg = canvas.querySelector('svg');
+const labels = canvas.querySelector('.scene-labels');
+const caption = document.getElementById('scene-caption');
+const statusEl = document.getElementById('scene-status');
 const board = document.getElementById('board');
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const NS = 'http://www.w3.org/2000/svg';
-const PACKET = { every: 0.9, speed: 110 }; // seconds between packets, pixels per second
+const PACKET = { every: 0.88, speed: 122 };
 
 const el = (name, attrs = {}, parent = svg) => {
   const node = document.createElementNS(NS, name);
@@ -34,14 +30,15 @@ const html = (tag, cls, text) => {
 };
 const place = (node, x, y) => { node.style.left = `${x}px`; node.style.top = `${y}px`; };
 
-// ---- State from the demo.
 const readBoard = () => [...board.querySelectorAll('.lane')].map(lane => ({
   id: lane.dataset.id,
   name: lane.querySelector('h3').firstChild.textContent.trim(),
   kind: lane.querySelector('h3 small')?.textContent ?? '',
   direct: lane.dataset.id === 'direct',
   on: lane.classList.contains('on'),
+  released: lane.dataset.released === 'true',
   apps: [...lane.querySelectorAll('.app')].map(app => ({
+    name: app.title || app.querySelector('img')?.alt || 'App',
     src: app.querySelector('img').src,
     running: !app.classList.contains('stopped'),
   })),
@@ -50,69 +47,205 @@ const readBoard = () => [...board.querySelectorAll('.lane')].map(lane => ({
 
 const toggle = id => board.querySelector(`.lane[data-id="${CSS.escape(id)}"] .switch`)?.click();
 
-// ---- Drawing. Rebuilt when the demo or the width of the figure changes.
-let routes = [];  // { path, length, kind, lane, since } for every running app
-let packets = []; // { route, at, node }
+// ---- Bidirectional highlight between #scene and #board
+let activeLane = null;
+function setActiveLane(id) {
+  activeLane = id || null;
+  for (const node of svg.querySelectorAll('[data-lane]')) {
+    node.classList.toggle('is-dim', !!activeLane && node.getAttribute('data-lane') !== activeLane);
+  }
+  for (const tag of labels.querySelectorAll('[data-lane]')) {
+    tag.classList.toggle('is-dim', !!activeLane && tag.dataset.lane !== activeLane);
+  }
+  for (const lane of board.querySelectorAll('.lane')) {
+    lane.classList.toggle('is-dim', !!activeLane && lane.dataset.id !== activeLane);
+  }
+}
+
+board.addEventListener('pointerover', e => {
+  const lane = e.target.closest('.lane');
+  if (lane) setActiveLane(lane.dataset.id);
+});
+board.addEventListener('pointerleave', () => setActiveLane(null));
+board.addEventListener('focusin', e => {
+  const lane = e.target.closest('.lane');
+  if (lane) setActiveLane(lane.dataset.id);
+});
+board.addEventListener('focusout', e => {
+  if (!board.contains(e.relatedTarget)) setActiveLane(null);
+});
+
+// ---- Drawing state
+let routes = [];  // { path, length, kind, lane, since, stopX, stopY }
+let packets = []; // { route, at, group, head, t1, t2 }
 let shown = '';
+let prevStates = new Map();
+let tipNode = null;
+let canvasW = 0;
+
+function showTip(text, x, y) {
+  if (!tipNode) return;
+  tipNode.textContent = text;
+  tipNode.hidden = false;
+  const below = y < 34;
+  tipNode.classList.toggle('below', below);
+  const half = tipNode.offsetWidth / 2;
+  const clampedX = Math.max(half + 8, Math.min(canvasW - half - 8, x));
+  place(tipNode, clampedX, below ? y + 44 : y);
+}
+function hideTip() {
+  if (tipNode) tipNode.hidden = true;
+}
+
+function syncReadouts(lanes) {
+  const vpns = lanes.filter(l => !l.direct);
+  const activeCount = vpns.filter(l => l.on).length;
+  const blockedApps = [];
+  const releasedApps = [];
+  for (const l of vpns) {
+    if (l.on) continue;
+    const running = l.apps.filter(a => a.running).map(a => a.name);
+    if (!running.length) continue;
+    if (l.released) releasedApps.push(...running);
+    else blockedApps.push(...running);
+  }
+
+  if (statusEl) {
+    statusEl.classList.toggle('is-blocked', blockedApps.length > 0);
+    if (blockedApps.length) {
+      statusEl.textContent = `Kill switch holding ${blockedApps.join(' & ')} · 0 leaks`;
+    } else if (releasedApps.length) {
+      statusEl.textContent = `${releasedApps.join(' & ')} direct · ${activeCount} of ${vpns.length} VPNs active`;
+    } else {
+      statusEl.textContent = `${activeCount} of ${vpns.length} VPNs active · 0 leaks`;
+    }
+  }
+
+  if (caption) {
+    if (blockedApps.length) {
+      caption.textContent = `Kill switch active: ${blockedApps.join(' and ')} are held at the barrier until their VPN reconnects or you release the block.`;
+    } else if (releasedApps.length) {
+      caption.textContent = `${releasedApps.join(' and ')} are connecting directly while their VPN stays off. Click the VPN pill to protect them again.`;
+    } else {
+      caption.textContent = 'Each line is a VPN with its assigned apps and sites. Click any VPN pill or try a scenario above to watch the kill switch work.';
+    }
+  }
+
+  // Reverse-sync scenario segmented toggle when state matches a preset.
+  const work = vpns.find(l => l.id === 'work');
+  const personal = vpns.find(l => l.id === 'personal');
+  const office = vpns.find(l => l.id === 'office');
+  let preset = '';
+  if (work && personal && office && personal.on && !office.on) {
+    if (work.on) preset = 'normal';
+    else if (!work.released) preset = 'drop';
+    else preset = 'release';
+  }
+  board.dispatchEvent(new CustomEvent('heaps:sync-scenario', { detail: preset }));
+}
 
 function build() {
   const lanes = readBoard();
-  const width = Math.round(figure.clientWidth);
-  const now = JSON.stringify(lanes) + width;
-  if (now === shown || !width) return;
+  const cs = getComputedStyle(canvas);
+  const width = Math.round(canvas.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
+  const now = JSON.stringify(lanes) + width + (innerHeight <= 820 ? 'S' : innerHeight <= 940 ? 'M' : 'L');
+  if (now === shown || width < 120) return;
   shown = now;
+  canvasW = width;
 
-  // A label that had the focus keeps it after the rebuild.
+  const fadingNodes = [];
+  const flippedLanes = new Set();
+  for (const l of lanes) {
+    const key = `${l.on}:${l.released}`;
+    if (prevStates.has(l.id) && prevStates.get(l.id) !== key) flippedLanes.add(l.id);
+    prevStates.set(l.id, key);
+  }
+  if (!still.matches && flippedLanes.size) {
+    for (const p of packets) {
+      if (flippedLanes.has(p.route.lane)) fadingNodes.push(p.group.cloneNode(true));
+    }
+  }
+
   const focused = labels.contains(document.activeElement) ? document.activeElement.dataset.id : null;
   svg.replaceChildren();
   labels.replaceChildren();
   routes = []; packets = [];
 
-  const narrow = width < 520;
-  const icon = narrow ? 26 : 38, gap = narrow ? 8 : 12;
-  const rowH = narrow ? 58 : 90;
-  const height = rowH * lanes.length + 40;
+  const compact = width < 420;
+  const narrow = width < 560;
+  const icon = compact ? 24 : narrow ? 30 : 40;
+  const gap = compact ? 6 : narrow ? 8 : 12;
+  const pad = compact ? 8 : 14;
+  const rowH = narrow ? 58 : (innerHeight <= 820 ? 64 : innerHeight <= 940 ? 74 : 84);
+  const height = rowH * lanes.length + 34;
   const most = Math.max(...lanes.map(l => l.apps.length), 1);
-  const card = { x: 1, y: 1, w: 24 + most * icon + (most - 1) * gap, h: height - 2 };
+  const minCardW = compact ? 98 : 114;
+  const iconsW = most * icon + (most - 1) * gap;
+  const card = { x: 1, y: 1, w: Math.max(minCardW, pad * 2 + iconsW), h: height - 2 };
+  const appStartX = card.x + Math.round((card.w - iconsW) / 2);
   const net = { r: narrow ? 22 : 30 };
   net.x = width - net.r - 2; net.y = height / 2 - 8;
   const free = net.x - net.r - card.x - card.w;
-  const gateX = card.x + card.w + free * 0.32;
-  const siteX = card.x + card.w + free * 0.62;
-  const join = net.x - net.r - free * 0.2;
+  const gateX = card.x + card.w + free * 0.34;
+  const siteX = card.x + card.w + free * 0.64;
+  const join = net.x - net.r - free * 0.19;
 
   svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
   svg.setAttribute('height', height);
   labels.style.height = `${height}px`;
 
-  // This computer.
+  // Subtle architectural blueprint dot-grid backdrop
+  const defs = el('defs');
+  const pat = el('pattern', { id: 'dot-grid', width: 20, height: 20, patternUnits: 'userSpaceOnUse' }, defs);
+  el('circle', { class: 'dot-grid-dot', cx: 2, cy: 2, r: 1 }, pat);
+  el('rect', { x: 0, y: 0, width, height, fill: 'url(#dot-grid)' });
+
+  // Computer container
   el('rect', { class: 'computer', x: card.x, y: card.y, width: card.w, height: card.h, rx: 16 });
   const lines = el('g', { class: 'lines' });
+  const ripples = el('g', { class: 'ripples' });
   const tiles = el('g', { class: 'tiles' });
   const dots = el('g', { class: 'packets' });
 
+  if (fadingNodes.length) {
+    const fadeG = el('g', { class: 'fade-wrap' }, svg);
+    for (const n of fadingNodes) fadeG.append(n);
+    requestAnimationFrame(() => fadeG.classList.add('fading'));
+    setTimeout(() => fadeG.remove(), 220);
+  }
+
+  tipNode = html('span', 'scene-tip');
+  tipNode.setAttribute('role', 'tooltip');
+  tipNode.hidden = true;
+
+  const enteringNodes = [];
+
   lanes.forEach((lane, i) => {
     const y = 14 + rowH * (i + 0.5);
-    const live = lane.on || lane.direct;
-    const state = lane.direct ? 'direct' : lane.on ? 'on' : 'off';
-    // From the computer into the internet: straight, then a curve into the globe.
+    const hasRunning = lane.apps.some(a => a.running);
+    const blocked = !lane.direct && !lane.on && hasRunning && !lane.released;
+    const live = lane.on || lane.direct || lane.released;
+    const state = lane.direct ? 'direct' : lane.on ? 'on' : blocked ? 'off blocked' : 'off';
+
     const k = net.x - net.r - join;
     const tail = `H${join} C${join + k * 0.6} ${y} ${join + k * 0.4} ${net.y} ${net.x - net.r} ${net.y}`;
-    el('path', { class: `line ${state}`, 'data-lane': lane.id, d: `M${card.x + card.w} ${y} ${tail}` }, lines);
+    const lineClass = lane.direct || lane.released ? 'direct' : lane.on ? 'on' : 'off';
+    el('path', { class: `line ${lineClass}`, 'data-lane': lane.id, d: `M${card.x + card.w} ${y} ${tail}` }, lines);
 
-    // The VPN's label is a button that switches it. The lane without a VPN
-    // has a plain label.
-    let half = 0; // half the width of the VPN's label
+    let half = 0;
     if (lane.direct) {
-      place(html('span', 'scene-tag direct', lane.name), gateX, y);
+      const sp = html('span', 'scene-tag direct', lane.name);
+      sp.dataset.lane = lane.id;
+      place(sp, gateX, y);
     } else {
       const b = html('button', `scene-tag vpn ${state}`);
       b.type = 'button';
       b.dataset.id = lane.id;
-      b.setAttribute('aria-pressed', lane.on);
+      b.dataset.lane = lane.id;
+      b.setAttribute('aria-pressed', String(lane.on));
       b.title = `Switch ${lane.name} ${lane.on ? 'off' : 'on'}`;
       const mark = document.createElement('i');
-      mark.className = `mark${lane.on ? ' on' : ''}`;
+      mark.className = `mark${lane.on ? ' on' : blocked ? ' blocked' : ''}`;
       const name = document.createElement('b');
       name.textContent = lane.name;
       b.append(mark, name);
@@ -122,61 +255,118 @@ function build() {
         b.append(kind);
       }
       b.addEventListener('click', () => toggle(lane.id));
-      b.addEventListener('pointerenter', () => { figure.dataset.lane = lane.id; });
-      b.addEventListener('pointerleave', () => { delete figure.dataset.lane; });
+      b.addEventListener('pointerenter', () => setActiveLane(lane.id));
+      b.addEventListener('pointerleave', () => setActiveLane(null));
+      b.addEventListener('focus', () => setActiveLane(lane.id));
+      b.addEventListener('blur', () => setActiveLane(null));
       place(b, gateX, y);
       half = b.offsetWidth / 2;
       if (lane.id === focused) queueMicrotask(() => b.focus());
     }
 
-    // Sites use this VPN in every app; while it is off they are blocked.
     if (!narrow) lane.sites.forEach((site, s) => {
-      place(html('span', `scene-tag site${live ? '' : ' blocked'}`, site), siteX + s * 76, y);
+      const sp = html('span', `scene-tag site${lane.on || lane.direct ? '' : ' blocked'}`, site);
+      sp.dataset.lane = lane.id;
+      place(sp, siteX + s * 78, y);
     });
 
-    // Apps: a logo on the computer, and a route for its packets.
     lane.apps.forEach((app, a) => {
-      const x = card.x + 12 + a * (icon + gap);
-      const off = app.running ? '' : ' stopped';
-      el('rect', { class: `tile${off}`, x, y: y - icon / 2, width: icon, height: icon, rx: 9 }, tiles);
-      el('image', { href: app.src, class: off, x: x + 4, y: y - icon / 2 + 4, width: icon - 8, height: icon - 8 }, tiles);
+      const x = appStartX + a * (icon + gap);
+      const statusText = !app.running ? 'stopped' : lane.direct ? 'direct' : lane.on ? lane.name : lane.released ? 'direct (released)' : 'blocked by kill switch';
+      const g = el('g', {
+        class: `app-node${app.running ? '' : ' stopped'}`,
+        'data-lane': lane.id,
+        tabindex: '0',
+        role: 'img',
+        'aria-label': `${app.name}: ${statusText}`,
+      }, tiles);
+      el('rect', { class: 'tile', x, y: y - icon / 2, width: icon, height: icon, rx: 9 }, g);
+      el('image', { href: app.src, x: x + 4, y: y - icon / 2 + 4, width: icon - 8, height: icon - 8 }, g);
+
+      const tipX = x + icon / 2;
+      const tipY = y - icon / 2 - 8;
+      g.addEventListener('pointerenter', () => { setActiveLane(lane.id); showTip(`${app.name} · ${statusText}`, tipX, tipY); });
+      g.addEventListener('pointerleave', () => { setActiveLane(null); hideTip(); });
+      g.addEventListener('focus', () => { setActiveLane(lane.id); showTip(`${app.name} · ${statusText}`, tipX, tipY); });
+      g.addEventListener('blur', () => { setActiveLane(null); hideTip(); });
+
       if (!app.running) return;
       const from = `M${x + icon} ${y}`;
-      let d, kind;
+      let d, kind, stopX = 0, stopY = 0;
       if (live) {
         d = `${from} ${tail}`;
-        kind = lane.direct ? 'direct' : 'vpn';
+        kind = lane.direct || lane.released ? 'direct' : 'vpn';
       } else {
-        // The VPN is off while the app runs: the kill switch blocks its
-        // traffic, so its packets stop short of the VPN, at a bar.
-        const stop = gateX - half - 18;
+        const stop = Math.max(card.x + card.w + 18, gateX - half - 18);
         d = `${from} H${stop}`;
         kind = 'blocked';
-        el('path', { class: 'line stop', d: `M${stop + 6} ${y - 11} V${y + 11}` }, lines);
+        stopX = stop + 6;
+        stopY = y;
+        const bar = el('path', {
+          class: `line stop${flippedLanes.has(lane.id) && !still.matches ? ' entering' : ''}`,
+          'data-lane': lane.id,
+          d: `M${stopX} ${y - 12} V${y + 12}`,
+        }, lines);
+        if (bar.classList.contains('entering')) enteringNodes.push(bar);
       }
       const path = el('path', { d, class: 'route' }, lines);
-      routes.push({ path, length: path.getTotalLength(), kind, lane: lane.id, since: -a * 0.3 - i * 0.2 });
+      routes.push({ path, length: path.getTotalLength(), kind, lane: lane.id, since: -a * 0.3 - i * 0.2, stopX, stopY });
     });
   });
 
-  // The internet.
+  // Internet globe
   const globe = el('g', { class: 'globe', transform: `translate(${net.x} ${net.y})` });
   el('circle', { r: net.r }, globe);
   el('ellipse', { rx: net.r * 0.42, ry: net.r }, globe);
   el('path', { d: `M${-net.r} 0H${net.r}` }, globe);
-  place(html('span', 'scene-tag quiet', 'Internet'), net.x - 10, net.y + net.r + 16);
-  place(html('span', 'scene-tag quiet', 'This computer'), card.x + card.w / 2, height - 16);
+  place(html('span', 'scene-tag quiet', 'Internet'), Math.min(width - 28, net.x - (narrow ? 2 : 8)), net.y + net.r + (narrow ? 19 : 16));
+  place(html('span', 'scene-tag quiet', 'This computer'), card.x + card.w / 2, height - 15);
 
-  // Packets, spread along their routes so the picture starts busy.
   for (const route of routes) {
-    for (let at = 0.06; at < 1; at += (PACKET.every * PACKET.speed) / route.length) addPacket(route, at, dots);
+    const enter = flippedLanes.has(route.lane) && !still.matches;
+    for (let at = 0.06; at < 1; at += (PACKET.every * PACKET.speed) / route.length) {
+      const grp = addPacket(route, at, dots, enter);
+      if (enter) enteringNodes.push(grp);
+    }
   }
+  if (enteringNodes.length) {
+    requestAnimationFrame(() => {
+      for (const n of enteringNodes) n.classList.remove('entering');
+    });
+  }
+  syncReadouts(lanes);
+  if (activeLane) setActiveLane(activeLane);
   move(0);
 }
 
-function addPacket(route, at, parent = svg.querySelector('.packets')) {
-  const node = el('circle', { r: 4, class: `packet ${route.kind}`, 'data-lane': route.lane }, parent);
-  packets.push({ route, at, node });
+function spawnImpact(x, y, laneId) {
+  if (still.matches || !visible) return;
+  const ripples = svg.querySelector('.ripples');
+  if (!ripples || ripples.childElementCount >= 6) return;
+  const ring = el('circle', { class: 'impact', cx: x, cy: y, r: 4, 'data-lane': laneId }, ripples);
+  if (activeLane && laneId !== activeLane) ring.classList.add('is-dim');
+  ring.addEventListener('animationend', () => ring.remove(), { once: true });
+}
+
+function addPacket(route, at, parent = svg.querySelector('.packets'), entering = false) {
+  const group = el('g', {
+    class: `packet-item${entering ? ' entering' : ''}`,
+    'data-lane': route.lane,
+  }, parent);
+  if (activeLane && route.lane !== activeLane) group.classList.add('is-dim');
+  const hasTail = !still.matches && route.kind !== 'blocked' && route.length > 180;
+  const t2 = hasTail ? el('circle', { r: 2.2, opacity: '0.16', class: `packet ${route.kind}` }, group) : null;
+  const t1 = hasTail ? el('circle', { r: 3.1, opacity: '0.38', class: `packet ${route.kind}` }, group) : null;
+  const head = el('circle', { r: 4, class: `packet ${route.kind}` }, group);
+  packets.push({ route, at, group, head, t1, t2 });
+  return group;
+}
+
+function placeDot(dot, route, frac) {
+  if (!dot) return;
+  const pt = route.path.getPointAtLength(Math.max(0, frac) * route.length);
+  dot.setAttribute('cx', pt.x.toFixed(1));
+  dot.setAttribute('cy', pt.y.toFixed(1));
 }
 
 function move(dt) {
@@ -186,15 +376,19 @@ function move(dt) {
   }
   packets = packets.filter(p => {
     p.at += (dt * PACKET.speed) / p.route.length;
-    if (p.at >= 1) { p.node.remove(); return false; }
-    const { x, y } = p.route.path.getPointAtLength(p.at * p.route.length);
-    p.node.setAttribute('cx', x.toFixed(1));
-    p.node.setAttribute('cy', y.toFixed(1));
+    if (p.at >= 1) {
+      if (p.route.kind === 'blocked' && dt > 0) spawnImpact(p.route.stopX, p.route.stopY, p.route.lane);
+      p.group.remove();
+      return false;
+    }
+    placeDot(p.head, p.route, p.at);
+    if (p.t1) placeDot(p.t1, p.route, p.at - 0.016);
+    if (p.t2) placeDot(p.t2, p.route, p.at - 0.032);
     return true;
   });
 }
 
-// ---- Animation runs only while the figure is on screen and motion is allowed.
+// ---- Animation runs only while visible, tab active, and motion allowed.
 let running = false, visible = false, last = 0;
 function frame(now) {
   if (!running) return;
@@ -214,6 +408,6 @@ svg.removeAttribute('hidden');
 build();
 new ResizeObserver(build).observe(figure);
 new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; update(); }).observe(figure);
-new MutationObserver(build).observe(board, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+new MutationObserver(build).observe(board, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'data-released'] });
 document.addEventListener('visibilitychange', update);
 still.addEventListener('change', update);
