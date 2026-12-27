@@ -123,12 +123,19 @@ header nav a[aria-current=true]::after{content:"";position:absolute;left:0;right
 .hero-version{font-size:14px;color:var(--grey)}
 /* Split hero: the promise and downloads on the left, the demo on the right.
    On narrow screens: the promise, then the demo, then the downloads. */
-.hero-split{grid-template:"side demo"/minmax(0,440px) minmax(0,1fr);align-items:start;justify-items:stretch;gap:28px clamp(32px,4vw,64px)}
+.hero-split{grid-template:"side demo" "note note"/minmax(0,440px) minmax(0,1fr);align-items:start;justify-items:stretch;gap:28px clamp(32px,4vw,64px)}
 .hero-side{grid-area:side;display:grid;gap:24px;align-content:start}
 .hero-split .hero-copy{justify-items:start;text-align:start;gap:14px}
 .hero-split h1{font-size:clamp(36px,4vw,54px)}
 .hero-install{display:grid;gap:14px}
 .hero-install .format-tabs{margin-bottom:12px}
+/* The checksum command folds away under its summary. */
+.dl-verify summary{display:inline-flex;align-items:center;gap:6px;min-height:36px;color:var(--brand);font-size:14px;font-weight:600;list-style:none;cursor:pointer}
+.dl-verify summary::-webkit-details-marker{display:none}
+.dl-verify .chev{width:16px;height:16px;transition:transform 160ms var(--ease)}
+.dl-verify[open] .chev{transform:rotate(180deg)}
+.dl-verify .command{margin-top:6px}
+.hero-note{grid-area:note}
 .hero-demo{grid-area:demo;display:grid;gap:14px}
 .hero-demo>.segments{justify-self:start}
 .hero-version a{color:var(--brand);font-weight:600;text-decoration:none}
@@ -301,10 +308,18 @@ header nav a[aria-current=true]::after{content:"";position:absolute;left:0;right
 .download-hub{display:grid;gap:18px;padding:clamp(22px,3vw,34px)}
 .download-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 20px}
 .detected-note{font-size:14px;font-weight:500;color:var(--grey)}
-.os-tabs{display:flex;width:100%}
-.os-tabs>:not(.seg-thumb){flex:1}
-.format-tabs{display:inline-flex;margin-bottom:14px}
-.format-tabs>:not(.seg-thumb){min-height:38px;padding:0 15px;font-size:14px}
+/* The system picker: two cards with the logo of each system. */
+.os-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.os-tabs .seg-thumb{display:none}
+.os-tabs>button{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 14px;border:1.5px solid var(--line);border-radius:var(--group-r);background:var(--panel);color:var(--text);text-align:start;cursor:pointer;transition:border-color 140ms var(--ease),background-color 140ms var(--ease)}
+.os-tabs>button:hover{border-color:color-mix(in srgb,var(--brand) 50%,var(--line))}
+.os-tabs>[aria-selected=true]{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 9%,var(--panel))}
+.os-logo{flex:none;width:28px;height:28px}
+.os-text{display:grid;gap:1px;line-height:1.25}
+.os-text b{font-size:15px;font-weight:600}
+.os-text small{font-size:12.5px;color:var(--grey)}
+.format-tabs{display:flex;width:100%;margin-bottom:14px}
+.format-tabs>:not(.seg-thumb){flex:1;min-height:38px;padding:0 12px;font-size:14px}
 .dl-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
 .dl-actions{display:grid;gap:12px}
 .dl-meta{font-size:14px;color:var(--grey)}
@@ -375,7 +390,7 @@ header nav a[aria-current=true]::after{content:"";position:absolute;left:0;right
 
 /* Responsive Breakpoints */
 @media(max-width:1080px){
-  .hero-split{grid-template:"copy" "demo" "install"/minmax(0,1fr)}
+  .hero-split{grid-template:"copy" "demo" "install" "note"/minmax(0,1fr)}
   .hero-side{display:contents}
   .hero-split .hero-copy{grid-area:copy}
   .hero-install{grid-area:install;max-width:640px}
