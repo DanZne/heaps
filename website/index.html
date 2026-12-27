@@ -70,7 +70,7 @@
 </header>
 
 <main>
-<!-- 1. Centered Monumental Hero + Wide Interactive Routing Workbench -->
+<!-- 1. Hero -->
 <section class="wrap hero" aria-label="Introduction">
   <div class="hero-copy">
     <p class="hero-version"><a href="#notes">Version 6.0.1</a> · Linux stable, Windows preview</p>
@@ -85,31 +85,10 @@
       <a href="#download" data-pick-os="windows">Windows preview (.msi &amp; .exe)</a>
     </p>
   </div>
-
-  <!-- Full-width interactive routing workbench visible above the fold -->
-  <figure class="scene-frame scene" id="scene">
-    <div class="scene-bar" id="scene-bar" hidden>
-      <div class="segments" id="scene-scenario" role="group" aria-label="Routing scenario">
-        <button type="button" data-scenario="normal" aria-pressed="true">Normal</button>
-        <button type="button" data-scenario="drop" aria-pressed="false">Simulate drop</button>
-        <button type="button" data-scenario="release" aria-pressed="false">Release block</button>
-      </div>
-      <p class="scene-status" id="scene-status" aria-live="polite">2 of 3 VPNs active · 0 leaks</p>
-    </div>
-    <div class="scene-canvas">
-      <picture class="scene-still">
-        <source media="(prefers-color-scheme:dark)" srcset="assets/vpns-dark.webp">
-        <img src="assets/vpns-light.webp" width="1600" height="1240" alt="The VPNs page of Heaps: Work VPN and Personal are connected, Office is off, and each has its apps and sites on its line.">
-      </picture>
-      <svg aria-hidden="true" hidden></svg>
-      <div class="scene-labels"></div>
-    </div>
-    <figcaption id="scene-caption">Each line is a VPN with its assigned apps and sites. Click any VPN pill or try a scenario above to watch the kill switch work.</figcaption>
-  </figure>
 </section>
 
 <!-- 2. Interactive App Demo & Views Gallery -->
-<section class="wrap section tour" id="demo" aria-labelledby="demo-title">
+<section class="wrap section tour hero-demo" id="demo" aria-labelledby="demo-title">
   <div class="section-head">
     <div>
       <h2 id="demo-title">Try the routing board</h2>
@@ -612,7 +591,7 @@ chmod +x Heaps-VERSION-x86_64.AppImage &amp;&amp;
     <div class="footer-col">
       <h3>Product</h3>
       <ul>
-        <li><a href="#scene">Routing map</a></li>
+        <li><a href="#demo">Try it</a></li>
         <li><a href="#demo">Interactive demo</a></li>
         <li><a href="#capabilities">Capabilities</a></li>
         <li><a href="#architecture">Architecture</a></li>
@@ -642,6 +621,5 @@ chmod +x Heaps-VERSION-x86_64.AppImage &amp;&amp;
 </footer>
 
 <script src="main.js" defer></script>
-<script type="module" src="scene.js"></script>
 </body>
 </html>

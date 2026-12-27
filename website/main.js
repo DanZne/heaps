@@ -229,7 +229,7 @@ fetch('version.json').then(r => r.ok ? r.json() : null).then(json => {
   }
 }).catch(() => {});
 
-// ---- 7. Interactive Demo & Workbench Scenario Bridge (#board <-> scene.js)
+// ---- 7. Interactive Demo
 {
   const board = document.getElementById('board');
   const routes = document.getElementById('routes');
@@ -345,50 +345,6 @@ fetch('version.json').then(r => r.ok ? r.json() : null).then(json => {
     lane.querySelector('.switch')?.focus();
     const vpn = laneName(lane);
     note.textContent = `${list(running)} now ${running.length === 1 ? 'connects' : 'connect'} directly. ${vpn} stays off; switch it on to protect ${running.length === 1 ? 'it' : 'them'} again.`;
-  }
-
-  // Hero workbench scenarios drive #board silently (no scroll/focus jump).
-  board.addEventListener('heaps:scenario', e => {
-    const mode = e.detail;
-    const work = board.querySelector('.lane[data-id="work"]');
-    const personal = board.querySelector('.lane[data-id="personal"]');
-    const office = board.querySelector('.lane[data-id="office"]');
-    if (!work || !personal || !office) return;
-    personal.classList.add('on');
-    delete personal.dataset.released;
-    office.classList.remove('on');
-    delete office.dataset.released;
-    if (mode === 'normal') {
-      work.classList.add('on');
-      delete work.dataset.released;
-    } else if (mode === 'drop') {
-      work.classList.remove('on');
-      delete work.dataset.released;
-    } else if (mode === 'release') {
-      work.classList.remove('on');
-      work.dataset.released = 'true';
-    }
-    for (const l of [work, personal, office]) syncLane(l);
-  });
-
-  // Hero scenario segmented buttons
-  const scenBar = document.getElementById('scene-bar');
-  const scenGroup = document.getElementById('scene-scenario');
-  if (scenBar && scenGroup) {
-    scenBar.hidden = false;
-    initThumb(scenGroup);
-    for (const b of scenGroup.querySelectorAll('button[data-scenario]')) {
-      b.addEventListener('click', () => {
-        board.dispatchEvent(new CustomEvent('heaps:scenario', { detail: b.dataset.scenario }));
-      });
-    }
-    board.addEventListener('heaps:sync-scenario', e => {
-      const active = e.detail;
-      for (const b of scenGroup.querySelectorAll('button[data-scenario]')) {
-        b.setAttribute('aria-pressed', String(b.dataset.scenario === active));
-      }
-      syncThumb(scenGroup, false);
-    });
   }
 
   for (const lane of lanes) {
