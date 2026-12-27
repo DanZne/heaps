@@ -46,7 +46,7 @@ chmod +x Heaps-*-x86_64.AppImage
 ./Heaps-*-x86_64.AppImage
 ```
 
-**Windows 10 or 11 (preview).** Download `Heaps-*-x64-portable.exe` and open it. It needs no installation. It is not signed yet, so Windows warns about an unknown publisher.
+**Windows 10 or 11 (preview).** Download the installer, `Heaps-*-x64-setup.msi`, which installs Heaps and its Windows service. Or download `Heaps-*-x64-portable.exe`, which needs no installation; its kill switch works only while it runs. Neither is signed yet, so Windows warns about an unknown publisher.
 
 Each release has a `SHA256SUMS` file. Check your download against it before you install.
 
