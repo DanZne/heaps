@@ -70,7 +70,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .button:hover{background:color-mix(in srgb,var(--fill) 88%,var(--strong))}
 .button:active{transform:scale(.98)}
 .btn-icon{width:17px;height:17px;stroke-width:2}
-.os-icon{width:16px;height:16px;stroke-width:1.8}
 
 /* Connected segmented control with sliding pill thumb */
 .segments{position:relative;isolation:isolate;display:inline-flex;max-width:100%;padding:3px;border-radius:var(--pill);background:var(--raise)}
