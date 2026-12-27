@@ -1,6 +1,6 @@
 # Heaps
 
-Heaps is a per-app and per-site VPN router for Linux. It sends the apps and sites you choose through **OpenVPN**, **VLESS**, **Cisco AnyConnect**, or **FortiVPN**; everything else on your computer connects as usual. You can run several VPNs at once.
+Heaps sends the apps and sites you choose through a VPN, and lets everything else on your computer connect as usual. It supports OpenVPN, WireGuard, VLESS, Cisco AnyConnect, and FortiVPN, including Windscribe server pools, and can run several VPNs at once. It runs on Linux, and on Windows as a preview.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="website/assets/vpns-dark.webp">
@@ -9,16 +9,22 @@ Heaps is a per-app and per-site VPN router for Linux. It sends the apps and site
 
 It also keeps the model list and API key in [OpenCode](https://opencode.ai)'s `opencode.json` up to date.
 
-> [!WARNING]
-> **Heaps has no kill switch for apps.** If a VPN drops, its apps connect directly until the VPN is back or you stop them. [Sites](docs/user-guide.md#sites) are blocked instead. Read the [known limitations](docs/user-guide.md#known-limitations) before you rely on Heaps for privacy.
+> [!NOTE]
+> **Kill switch.** When a VPN drops, reloads, switches servers, or turns off while its apps stay open, Heaps blocks those apps until the VPN reconnects or you let them connect directly. Read the [known limitations](docs/user-guide.md#known-limitations) before you rely on Heaps for high-risk privacy.
 
 ## Requirements
 
-- Linux with systemd and cgroup v2
+**Linux**
+
+- systemd and cgroup v2
 - A Wayland desktop, for the desktop app
 - `nft` (nftables), `ip` (iproute2), and `pkexec`
-- `openvpn` for OpenVPN, `openconnect` for AnyConnect and FortiVPN; VLESS needs nothing extra
+- `openvpn` for OpenVPN, `openconnect` for AnyConnect and FortiVPN (8.20 or newer for FortiVPN); VLESS and WireGuard need nothing extra
 - `systemd-resolved` for per-site routing (the default on Ubuntu and Fedora, not on Debian)
+
+**Windows (preview)**
+
+- Windows 10 or 11, 64-bit. VLESS, OpenVPN, and WireGuard run inside Heaps; AnyConnect, FortiVPN, and sites are Linux-only for now.
 
 ## Install
 
@@ -40,6 +46,10 @@ chmod +x Heaps-*-x86_64.AppImage
 ./Heaps-*-x86_64.AppImage
 ```
 
+**Windows 10 or 11 (preview).** Download `Heaps-*-x64-portable.exe` and open it. It needs no installation. It is not signed yet, so Windows warns about an unknown publisher.
+
+Each release has a `SHA256SUMS` file. Check your download against it before you install.
+
 ## Quick start
 
 1. Open Heaps and click **Start** at the bottom of the sidebar. Your desktop asks for your password, because routing needs root.
@@ -50,7 +60,7 @@ To look around without a VPN or a daemon, run `heaps --demo`. It uses made-up da
 
 ## Documentation
 
-The [user guide](docs/user-guide.md) covers the desktop and terminal apps, configuration files, troubleshooting, and known limitations.
+The [user guide](docs/user-guide.md) covers the desktop and terminal apps, configuration files, troubleshooting, and known limitations. To report a security problem privately, see [SECURITY.md](SECURITY.md).
 
 To report a problem, [open an issue](https://github.com/DanZne/heaps/issues). Never include passwords, keys, or links from your configuration.
 
