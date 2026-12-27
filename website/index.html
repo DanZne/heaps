@@ -70,38 +70,117 @@
 </header>
 
 <main>
-<!-- 1. Hero -->
-<section class="wrap hero" aria-label="Introduction">
-  <div class="hero-copy">
-    <p class="hero-version"><a href="#notes">Version 6.0.1</a> · Linux stable, Windows preview</p>
-    <h1>Send each app through its own VPN</h1>
-    <p class="hero-sub">Route chosen apps and sites through OpenVPN, WireGuard, VLESS, AnyConnect, or FortiVPN while everything else connects directly.</p>
-    <div class="hero-cta">
-      <a class="button hero-btn" id="hero-download" href="#download"><svg class="line-icon btn-icon" aria-hidden="true"><use href="#i-download"/></svg><span id="hero-download-label">Download Heaps</span></a>
+<!-- 1. Hero: the promise and downloads on the left, the demo on the right -->
+<section class="wrap hero hero-split" aria-label="Introduction">
+  <div class="hero-side">
+    <div class="hero-copy">
+      <p class="hero-version"><a href="#notes">Version 6.0.1</a> · Linux stable, Windows preview</p>
+      <h1>Send each app through its own VPN</h1>
+      <p class="hero-sub">Route chosen apps and sites through OpenVPN, WireGuard, VLESS, AnyConnect, or FortiVPN while everything else connects directly.</p>
     </div>
-    <p class="hero-platforms">
-      <a href="#download" data-pick-os="linux">Linux (.deb &amp; AppImage)</a>
-      <span aria-hidden="true">·</span>
-      <a href="#download" data-pick-os="windows">Windows preview (.msi &amp; .exe)</a>
-    </p>
-  </div>
-</section>
+    <div class="hero-install section-anchor" id="download" role="region" aria-label="Download Heaps">
+      <span id="install" class="anchor" aria-hidden="true"></span>
+      <p class="detected-note" id="detected-os" hidden></p>
+      <div class="segments os-tabs" id="systems" role="tablist" aria-label="Your system" hidden>
+        <button role="tab" id="tab-linux" aria-controls="os-linux"><svg class="line-icon os-icon" aria-hidden="true"><use href="#i-linux"/></svg>Linux</button>
+        <button role="tab" id="tab-windows" aria-controls="os-windows"><svg class="line-icon os-icon" aria-hidden="true"><use href="#i-windows"/></svg>Windows</button>
+      </div>
 
-<!-- 2. Interactive App Demo & Views Gallery -->
-<section class="wrap section tour hero-demo" id="demo" aria-labelledby="demo-title">
-  <div class="section-head">
-    <div>
-      <h2 id="demo-title">Try the routing board</h2>
-      <p class="section-sub">Drag or move apps between VPNs, switch tunnels off, release blocked apps directly, or inspect the desktop app views.</p>
-    </div>
-    <div class="segments" id="tabs" role="tablist" aria-label="Views of Heaps" hidden>
-      <button role="tab" id="tab-try" aria-controls="panel-try">Try it</button>
-      <button role="tab" id="tab-connections" aria-controls="panel-connections">Connections</button>
-      <button role="tab" id="tab-configs" aria-controls="panel-configs">Configs</button>
-      <button role="tab" id="tab-reload" aria-controls="panel-reload">Auto reload</button>
+      <!-- Linux -->
+      <div class="os-panel" id="os-linux">
+        <h3 class="no-js-label">Linux</h3>
+        <div class="segments format-tabs" id="linux-formats" role="tablist" aria-label="Linux package" hidden>
+          <button role="tab" id="tab-deb" aria-controls="deb">Ubuntu, Debian (.deb)</button>
+          <button role="tab" id="tab-appimage" aria-controls="appimage">Other Linux (AppImage)</button>
+        </div>
+
+        <div class="steps" id="deb">
+          <div class="dl-grid">
+            <div class="dl-actions">
+              <p class="dl-meta"><code data-template="heaps_{v}_amd64.deb">heaps_6.0.1_amd64.deb</code> · Ubuntu 22.04+, Debian 12+ (64-bit)</p>
+              <div class="downloads">
+                <a class="button" data-file="heaps_{v}_amd64.deb" href="https://github.com/DanZne/heaps/releases/latest"><svg class="line-icon btn-icon" aria-hidden="true"><use href="#i-download"/></svg>Download the .deb</a>
+                <a class="button secondary" data-file="SHA256SUMS" href="https://github.com/DanZne/heaps/releases/latest">SHA256SUMS</a>
+              </div>
+              <p class="dl-note">Installs dependencies, the least-privilege systemd unit, and your app menu entry. Runs <code>nhd</code> via <code>pkexec</code>.</p>
+            </div>
+            <div class="dl-verify">
+              <div class="command"><pre tabindex="0"><code data-template="grep -F &quot;heaps_{v}_amd64.deb&quot; SHA256SUMS | sha256sum -c - &amp;&amp;&#10;sudo apt install ./heaps_{v}_amd64.deb">grep -F "heaps_VERSION_amd64.deb" SHA256SUMS | sha256sum -c - &amp;&amp;
+  sudo apt install ./heaps_VERSION_amd64.deb</code></pre></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="steps" id="appimage">
+          <div class="dl-grid">
+            <div class="dl-actions">
+              <p class="dl-meta"><code data-template="Heaps-{v}-x86_64.AppImage">Heaps-6.0.1-x86_64.AppImage</code> · Any Linux with systemd, cgroup v2 &amp; Wayland</p>
+              <div class="downloads">
+                <a class="button" data-file="Heaps-{v}-x86_64.AppImage" href="https://github.com/DanZne/heaps/releases/latest"><svg class="line-icon btn-icon" aria-hidden="true"><use href="#i-download"/></svg>Download the AppImage</a>
+                <a class="button secondary" data-file="SHA256SUMS" href="https://github.com/DanZne/heaps/releases/latest">SHA256SUMS</a>
+              </div>
+              <p class="dl-note">Install <code>nftables</code>, <code>iproute2</code>, <code>pkexec</code>, and <code>openvpn</code> or <code>openconnect</code> first. Run with <code>--install</code> to add it to your app menu.</p>
+            </div>
+            <div class="dl-verify">
+              <div class="command"><pre tabindex="0"><code data-template="grep -F &quot;Heaps-{v}-x86_64.AppImage&quot; SHA256SUMS | sha256sum -c - &amp;&amp;&#10;chmod +x Heaps-{v}-x86_64.AppImage &amp;&amp;&#10;./Heaps-{v}-x86_64.AppImage --install">grep -F "Heaps-VERSION-x86_64.AppImage" SHA256SUMS | sha256sum -c - &amp;&amp;
+  chmod +x Heaps-VERSION-x86_64.AppImage &amp;&amp;
+  ./Heaps-VERSION-x86_64.AppImage --install</code></pre></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Windows -->
+      <div class="os-panel" id="os-windows">
+        <h3 class="no-js-label">Windows (Preview)</h3>
+        <div class="segments format-tabs" id="windows-formats" role="tablist" aria-label="Windows package" hidden>
+          <button role="tab" id="tab-msi" aria-controls="msi">Installer (.msi)</button>
+          <button role="tab" id="tab-portable" aria-controls="portable">Portable (.exe)</button>
+        </div>
+
+        <div class="steps" id="msi">
+          <div class="dl-grid">
+            <div class="dl-actions">
+              <p class="dl-meta"><code data-template="Heaps-{v}-x64-setup.msi">Heaps-6.0.1-x64-setup.msi</code> · Windows 10 &amp; 11 (64-bit)</p>
+              <div class="downloads">
+                <a class="button" data-file="Heaps-{v}-x64-setup.msi" href="https://github.com/DanZne/heaps/releases/latest"><svg class="line-icon btn-icon" aria-hidden="true"><use href="#i-download"/></svg>Download the .msi</a>
+                <a class="button secondary" data-file="SHA256SUMS" href="https://github.com/DanZne/heaps/releases/latest">SHA256SUMS</a>
+              </div>
+              <p class="dl-note"><b>Preview.</b> Installs Heaps and its Windows service, with a Start Menu shortcut that resets the network rules. Runs VLESS, OpenVPN, and WireGuard. Not signed yet, so Windows warns about an unknown publisher.</p>
+            </div>
+            <div class="dl-verify">
+              <div class="command"><pre tabindex="0"><code data-template="Select-String -SimpleMatch &quot;Heaps-{v}-x64-setup.msi&quot; SHA256SUMS&#10;(Get-FileHash .\Heaps-{v}-x64-setup.msi).Hash">Select-String -SimpleMatch "Heaps-VERSION-x64-setup.msi" SHA256SUMS
+  (Get-FileHash .\Heaps-VERSION-x64-setup.msi).Hash</code></pre></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="steps" id="portable">
+
+          <div class="dl-grid">
+            <div class="dl-actions">
+              <p class="dl-meta"><code data-template="Heaps-{v}-x64-portable.exe">Heaps-6.0.1-x64-portable.exe</code> · Windows 10 &amp; 11 (64-bit, No install)</p>
+              <div class="downloads">
+                <a class="button" data-file="Heaps-{v}-x64-portable.exe" href="https://github.com/DanZne/heaps/releases/latest"><svg class="line-icon btn-icon" aria-hidden="true"><use href="#i-download"/></svg>Download the .exe</a>
+                <a class="button secondary" data-file="SHA256SUMS" href="https://github.com/DanZne/heaps/releases/latest">SHA256SUMS</a>
+              </div>
+              <p class="dl-note"><b>Preview.</b> No installation required; uses ephemeral WFP filters and cleans up on exit. Runs VLESS, OpenVPN, and WireGuard. Not signed yet, so Windows warns about an unknown publisher.</p>
+            </div>
+            <div class="dl-verify">
+              <div class="command"><pre tabindex="0"><code data-template="Select-String -SimpleMatch &quot;Heaps-{v}-x64-portable.exe&quot; SHA256SUMS&#10;(Get-FileHash .\Heaps-{v}-x64-portable.exe).Hash">Select-String -SimpleMatch "Heaps-VERSION-x64-portable.exe" SHA256SUMS
+  (Get-FileHash .\Heaps-VERSION-x64-portable.exe).Hash</code></pre></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="warning">
+        <svg class="line-icon warn-icon" aria-hidden="true"><use href="#i-alert"/></svg>
+        <p><b>Kill switch boundary.</b> Stopping the daemon itself removes its firewall rules, so stop VPN apps first or use <b>Stop everything</b>. After an unexpected crash, run <code>nhd --cleanup-network</code> (Linux) or <code>HeapsService.exe --cleanup-network</code> (Windows).</p>
+      </div>
     </div>
   </div>
 
+  <div class="hero-demo tour" id="demo" role="region" aria-label="Try Heaps">
   <div class="stage">
     <div class="panel window" id="panel-try" data-note="Drag or choose an app to move it, switch a VPN off to engage the kill switch, or click Connect directly. This demo runs locally in your browser and connects to nothing.">
       <div class="rail" aria-hidden="true">
@@ -193,10 +272,17 @@
       </picture>
     </div>
   </div>
-  <p id="note" role="status" aria-live="polite" aria-atomic="true"></p>
+    <div class="segments" id="tabs" role="tablist" aria-label="Views of Heaps" hidden>
+      <button role="tab" id="tab-try" aria-controls="panel-try">Try it</button>
+      <button role="tab" id="tab-connections" aria-controls="panel-connections">Connections</button>
+      <button role="tab" id="tab-configs" aria-controls="panel-configs">Configs</button>
+      <button role="tab" id="tab-reload" aria-controls="panel-reload">Auto reload</button>
+    </div>
+    <p id="note" role="status" aria-live="polite" aria-atomic="true"></p>
+  </div>
 </section>
 
-<!-- 3. Asymmetric 12-Col Capability Bento -->
+<!-- 2. Asymmetric 12-Col Capability Bento -->
 <section class="wrap section" id="capabilities" aria-labelledby="cap-title">
   <div class="section-head">
     <div>
@@ -300,7 +386,7 @@
   </div>
 </section>
 
-<!-- 4. Multi-OS Architecture Pipeline -->
+<!-- 3. Multi-OS Architecture Pipeline -->
 <section class="wrap section how" id="architecture" aria-labelledby="how-title">
   <div class="section-head">
     <div>
@@ -333,7 +419,7 @@
 
 </section>
 
-<!-- 5. Honest Platform Comparison Matrix -->
+<!-- 4. Honest Platform Comparison Matrix -->
 <section class="wrap section" id="platforms" aria-labelledby="platforms-title">
   <div class="section-head">
     <div>
@@ -392,120 +478,7 @@
   </div>
 </section>
 
-<!-- 6. Production Download Center -->
-<section class="wrap section section-anchor" id="download" aria-labelledby="download-title">
-  <span id="install" class="anchor" aria-hidden="true"></span>
-  <div class="download-hub group">
-    <div class="download-head">
-      <div>
-        <h2 id="download-title">Download Heaps</h2>
-        <p class="section-sub">Every release publishes verified checksums in <code>SHA256SUMS</code>. Choose your operating system below.</p>
-      </div>
-      <p class="detected-note" id="detected-os" hidden></p>
-    </div>
-
-    <div class="segments os-tabs" id="systems" role="tablist" aria-label="Your system" hidden>
-      <button role="tab" id="tab-linux" aria-controls="os-linux"><svg class="line-icon os-icon" aria-hidden="true"><use href="#i-linux"/></svg>Linux</button>
-      <button role="tab" id="tab-windows" aria-controls="os-windows"><svg class="line-icon os-icon" aria-hidden="true"><use href="#i-windows"/></svg>Windows</button>
-    </div>
-
-    <!-- Linux -->
-    <div class="os-panel" id="os-linux">
-      <h3 class="no-js-label">Linux</h3>
-      <div class="segments format-tabs" id="linux-formats" role="tablist" aria-label="Linux package" hidden>
-        <button role="tab" id="tab-deb" aria-controls="deb">Ubuntu, Debian (.deb)</button>
-        <button role="tab" id="tab-appimage" aria-controls="appimage">Other Linux (AppImage)</button>
-      </div>
-
-      <div class="steps" id="deb">
-        <div class="dl-grid">
-          <div class="dl-actions">
-            <p class="dl-meta"><code data-template="heaps_{v}_amd64.deb">heaps_6.0.1_amd64.deb</code> · Ubuntu 22.04+, Debian 12+ (64-bit)</p>
-            <div class="downloads">
-              <a class="button" data-file="heaps_{v}_amd64.deb" href="https://github.com/DanZne/heaps/releases/latest"><svg class="line-icon btn-icon" aria-hidden="true"><use href="#i-download"/></svg>Download the .deb</a>
-              <a class="button secondary" data-file="SHA256SUMS" href="https://github.com/DanZne/heaps/releases/latest">SHA256SUMS</a>
-            </div>
-            <p class="dl-note">Installs dependencies, the least-privilege systemd unit, and your app menu entry. Runs <code>nhd</code> via <code>pkexec</code>.</p>
-          </div>
-          <div class="dl-verify">
-            <div class="command"><pre tabindex="0"><code data-template="grep -F &quot;heaps_{v}_amd64.deb&quot; SHA256SUMS | sha256sum -c - &amp;&amp;&#10;sudo apt install ./heaps_{v}_amd64.deb">grep -F "heaps_VERSION_amd64.deb" SHA256SUMS | sha256sum -c - &amp;&amp;
-sudo apt install ./heaps_VERSION_amd64.deb</code></pre></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="steps" id="appimage">
-        <div class="dl-grid">
-          <div class="dl-actions">
-            <p class="dl-meta"><code data-template="Heaps-{v}-x86_64.AppImage">Heaps-6.0.1-x86_64.AppImage</code> · Any Linux with systemd, cgroup v2 &amp; Wayland</p>
-            <div class="downloads">
-              <a class="button" data-file="Heaps-{v}-x86_64.AppImage" href="https://github.com/DanZne/heaps/releases/latest"><svg class="line-icon btn-icon" aria-hidden="true"><use href="#i-download"/></svg>Download the AppImage</a>
-              <a class="button secondary" data-file="SHA256SUMS" href="https://github.com/DanZne/heaps/releases/latest">SHA256SUMS</a>
-            </div>
-            <p class="dl-note">Install <code>nftables</code>, <code>iproute2</code>, <code>pkexec</code>, and <code>openvpn</code> or <code>openconnect</code> first. Run with <code>--install</code> to add it to your app menu.</p>
-          </div>
-          <div class="dl-verify">
-            <div class="command"><pre tabindex="0"><code data-template="grep -F &quot;Heaps-{v}-x86_64.AppImage&quot; SHA256SUMS | sha256sum -c - &amp;&amp;&#10;chmod +x Heaps-{v}-x86_64.AppImage &amp;&amp;&#10;./Heaps-{v}-x86_64.AppImage --install">grep -F "Heaps-VERSION-x86_64.AppImage" SHA256SUMS | sha256sum -c - &amp;&amp;
-chmod +x Heaps-VERSION-x86_64.AppImage &amp;&amp;
-./Heaps-VERSION-x86_64.AppImage --install</code></pre></div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Windows -->
-    <div class="os-panel" id="os-windows">
-      <h3 class="no-js-label">Windows (Preview)</h3>
-      <div class="segments format-tabs" id="windows-formats" role="tablist" aria-label="Windows package" hidden>
-        <button role="tab" id="tab-msi" aria-controls="msi">Installer (.msi)</button>
-        <button role="tab" id="tab-portable" aria-controls="portable">Portable (.exe)</button>
-      </div>
-
-      <div class="steps" id="msi">
-        <div class="dl-grid">
-          <div class="dl-actions">
-            <p class="dl-meta"><code data-template="Heaps-{v}-x64-setup.msi">Heaps-6.0.1-x64-setup.msi</code> · Windows 10 &amp; 11 (64-bit)</p>
-            <div class="downloads">
-              <a class="button" data-file="Heaps-{v}-x64-setup.msi" href="https://github.com/DanZne/heaps/releases/latest"><svg class="line-icon btn-icon" aria-hidden="true"><use href="#i-download"/></svg>Download the .msi</a>
-              <a class="button secondary" data-file="SHA256SUMS" href="https://github.com/DanZne/heaps/releases/latest">SHA256SUMS</a>
-            </div>
-            <p class="dl-note"><b>Preview.</b> Installs Heaps and its Windows service, with a Start Menu shortcut that resets the network rules. Runs VLESS, OpenVPN, and WireGuard. Not signed yet, so Windows warns about an unknown publisher.</p>
-          </div>
-          <div class="dl-verify">
-            <div class="command"><pre tabindex="0"><code data-template="Select-String -SimpleMatch &quot;Heaps-{v}-x64-setup.msi&quot; SHA256SUMS&#10;(Get-FileHash .\Heaps-{v}-x64-setup.msi).Hash">Select-String -SimpleMatch "Heaps-VERSION-x64-setup.msi" SHA256SUMS
-(Get-FileHash .\Heaps-VERSION-x64-setup.msi).Hash</code></pre></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="steps" id="portable">
-
-        <div class="dl-grid">
-          <div class="dl-actions">
-            <p class="dl-meta"><code data-template="Heaps-{v}-x64-portable.exe">Heaps-6.0.1-x64-portable.exe</code> · Windows 10 &amp; 11 (64-bit, No install)</p>
-            <div class="downloads">
-              <a class="button" data-file="Heaps-{v}-x64-portable.exe" href="https://github.com/DanZne/heaps/releases/latest"><svg class="line-icon btn-icon" aria-hidden="true"><use href="#i-download"/></svg>Download the .exe</a>
-              <a class="button secondary" data-file="SHA256SUMS" href="https://github.com/DanZne/heaps/releases/latest">SHA256SUMS</a>
-            </div>
-            <p class="dl-note"><b>Preview.</b> No installation required; uses ephemeral WFP filters and cleans up on exit. Runs VLESS, OpenVPN, and WireGuard. Not signed yet, so Windows warns about an unknown publisher.</p>
-          </div>
-          <div class="dl-verify">
-            <div class="command"><pre tabindex="0"><code data-template="Select-String -SimpleMatch &quot;Heaps-{v}-x64-portable.exe&quot; SHA256SUMS&#10;(Get-FileHash .\Heaps-{v}-x64-portable.exe).Hash">Select-String -SimpleMatch "Heaps-VERSION-x64-portable.exe" SHA256SUMS
-(Get-FileHash .\Heaps-VERSION-x64-portable.exe).Hash</code></pre></div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-
-    <div class="warning">
-      <svg class="line-icon warn-icon" aria-hidden="true"><use href="#i-alert"/></svg>
-      <p><b>Kill switch boundary.</b> Stopping the daemon itself removes its firewall rules, so stop VPN apps first or use <b>Stop everything</b>. After an unexpected crash, run <code>nhd --cleanup-network</code> (Linux) or <code>HeapsService.exe --cleanup-network</code> (Windows).</p>
-    </div>
-  </div>
-</section>
-
-<!-- 7. Release notes -->
+<!-- 5. Release notes -->
 <section class="wrap section" id="notes" aria-labelledby="notes-title">
   <div class="section-head">
     <div>
@@ -538,7 +511,7 @@ chmod +x Heaps-VERSION-x86_64.AppImage &amp;&amp;
   </div>
 </section>
 
-<!-- 8. Scannable Expandable Known Limitations & FAQ -->
+<!-- 6. Scannable Expandable Known Limitations & FAQ -->
 <section class="wrap section" id="limitations" aria-labelledby="limitations-title">
   <div class="section-head">
     <div>
@@ -577,7 +550,7 @@ chmod +x Heaps-VERSION-x86_64.AppImage &amp;&amp;
 </section>
 </main>
 
-<!-- 9. Mature 4-Column Editorial Footer -->
+<!-- 7. Mature 4-Column Editorial Footer -->
 <footer class="site-footer">
   <div class="wrap footer-grid">
     <div class="footer-brand">

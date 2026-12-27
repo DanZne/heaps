@@ -170,8 +170,6 @@ function detectPlatform() {
 }
 
 const detected = detectPlatform();
-const heroCtaLabel = document.getElementById('hero-download-label');
-if (heroCtaLabel) heroCtaLabel.textContent = detected.cta;
 
 const detectedNote = document.getElementById('detected-os');
 if (detected.label && detectedNote) {
@@ -190,7 +188,7 @@ const sysTabs = tabs(document.getElementById('systems'), (panel, on) => {
   }
 }, detected.index);
 
-// Hero & footer platform quick links jump to #download and select that OS tab.
+// Footer platform links jump to #download and select that OS tab.
 for (const link of document.querySelectorAll('[data-pick-os]')) {
   link.addEventListener('click', () => {
     const idx = sysKeyToIndex[link.dataset.pickOs];
