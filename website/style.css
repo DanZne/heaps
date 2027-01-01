@@ -114,6 +114,11 @@ header nav a[aria-current=true]::after{content:"";position:absolute;left:0;right
 .theme-switch{padding:2px}
 .theme-switch>:not(.seg-thumb){min-width:34px;min-height:34px;padding:0 9px}
 .theme-switch .line-icon{width:15px;height:15px}
+.star-link{display:inline-flex;align-items:center;gap:6px;min-height:var(--touch);padding:0 14px;border:1px solid var(--line);border-radius:var(--pill);color:var(--strong);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap;transition:border-color 140ms var(--ease),background-color 140ms var(--ease)}
+.star-link:hover{border-color:var(--grey);background:var(--raise)}
+.star-link:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.star-link .line-icon{width:15px;height:15px}
+.gh-icon{flex:none;width:16px;height:16px}
 
 /* ---- 1. Centered Monumental Hero + Wide Interactive Routing Workbench */
 .hero{display:grid;justify-items:center;gap:clamp(18px,2.2vw,26px);padding-top:clamp(12px,2vh,26px)}
@@ -357,6 +362,8 @@ header nav a[aria-current=true]::after{content:"";position:absolute;left:0;right
 .footer-brand{display:grid;align-content:start;gap:10px}
 .footer-brand p{font-size:14px;color:var(--grey)}
 .footer-legal{font-size:13px;color:var(--off)}
+.footer-makers a{color:var(--strong);text-decoration:none}
+.footer-makers a:hover{text-decoration:underline}
 .footer-col{display:grid;align-content:start;gap:10px}
 .footer-col h3{font-size:14px;font-weight:600}
 .footer-col ul{display:grid;gap:8px;font-size:14px}
@@ -418,6 +425,8 @@ header nav a[aria-current=true]::after{content:"";position:absolute;left:0;right
 }
 @media(max-width:520px){
   #version,.brand-name{display:none}
+  .star-link{padding:0 10px}
+  .star-link span,.star-link .line-icon{display:none}
   header nav a[href="#demo"]{display:none}
     #ks-tabs{display:flex;width:100%}
   #ks-tabs>:not(.seg-thumb){flex:1 1 auto;padding:4px 8px;font-size:13px;white-space:normal;text-align:center;line-height:1.2}
@@ -427,6 +436,9 @@ header nav a[aria-current=true]::after{content:"";position:absolute;left:0;right
   .format-tabs>:not(.seg-thumb){flex:1 1 auto;padding:4px 8px;font-size:13px;white-space:normal;text-align:center;line-height:1.2}
   #tabs{flex-wrap:wrap;border-radius:16px}
   .footer-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:420px){
+  header .star-link{display:none}
 }
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
