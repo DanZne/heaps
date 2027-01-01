@@ -119,6 +119,7 @@ header nav a[aria-current=true]::after{content:"";position:absolute;left:0;right
 .star-link:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 .star-link .line-icon{width:15px;height:15px}
 .gh-icon{flex:none;width:16px;height:16px}
+.star-count{margin-inline-start:2px;padding-inline-start:8px;border-inline-start:1px solid var(--line);color:var(--grey);font-variant-numeric:tabular-nums}
 
 /* ---- 1. Centered Monumental Hero + Wide Interactive Routing Workbench */
 .hero{display:grid;justify-items:center;gap:clamp(18px,2.2vw,26px);padding-top:clamp(12px,2vh,26px)}
@@ -426,7 +427,8 @@ header nav a[aria-current=true]::after{content:"";position:absolute;left:0;right
 @media(max-width:520px){
   #version,.brand-name{display:none}
   .star-link{padding:0 10px}
-  .star-link span,.star-link .line-icon{display:none}
+  .star-link span:not(.star-count),.star-link .line-icon{display:none}
+  .star-count{margin:0;padding:0;border:0;color:var(--strong)}
   header nav a[href="#demo"]{display:none}
     #ks-tabs{display:flex;width:100%}
   #ks-tabs>:not(.seg-thumb){flex:1 1 auto;padding:4px 8px;font-size:13px;white-space:normal;text-align:center;line-height:1.2}

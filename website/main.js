@@ -227,6 +227,19 @@ fetch('version.json').then(r => r.ok ? r.json() : null).then(json => {
   }
 }).catch(() => {});
 
+// Star count from stars.json, which the Website workflow refreshes every hour
+fetch('stars.json').then(r => r.ok ? r.json() : null).then(json => {
+  const n = json?.stars;
+  if (!Number.isInteger(n) || n < 0) return;
+  const el = document.getElementById('star-count');
+  el.textContent = new Intl.NumberFormat('en', {notation: 'compact'}).format(n);
+  el.hidden = false;
+  const link = el.closest('a');
+  const label = `Star Heaps on GitHub (${n.toLocaleString('en')} ${n === 1 ? 'star' : 'stars'})`;
+  link.setAttribute('aria-label', label);
+  link.title = label;
+}).catch(() => {});
+
 // ---- 7. Interactive Demo
 {
   const board = document.getElementById('board');
