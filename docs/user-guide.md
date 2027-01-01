@@ -142,7 +142,12 @@ A server whose certificate no public authority has signed always fails. The mess
 
 ## Models and API keys
 
-Set the models URL and your API keys in **Settings**. Heaps loads the models through a connected VPN of any type except VLESS. If your server does not answer over AnyConnect, use OpenVPN.
+Set the models provider and your API keys in **Settings**. Heaps supports two providers. Enter only the provider's site; Heaps adds the rest of the address:
+
+- **OpenRouter:** enter `openrouter.ai`. Heaps reads OpenRouter's model list and checks the status of the models in the Kimi, DeepSeek, GLM and Qwen rows. The other models show as working without a check.
+- **Aion:** enter your Aion site, such as `ai.example.com`.
+
+Heaps loads the models through a connected VPN of any type except VLESS. If your server does not answer over AnyConnect, use OpenVPN. When you choose that VPN on the Models page, Heaps also adds the provider's site to the VPN's sites, so the apps that use the models reach the provider through the same VPN. With the automatic choice, the sites do not change.
 
 - **API key:** choosing a key writes it to `~/.config/opencode/opencode.json`.
 - **Model list:** Heaps writes it only if the daemon runs with `--models-write`. `scripts/run.sh` sets that option; the desktop app sets it only if you start it with `heaps --models-write`. Otherwise the daemon only logs what it would change.
@@ -167,7 +172,7 @@ Run `nh`. Press `?` for all keys.
 | `→`, `←` | VLESS | Move to the app list and back |
 | `l`, `x`, `r`, `t` | Apps, VPN | Launch, stop, or restart the app; assign it to the next VPN, or to none after the last |
 | `Enter`, `a` | Apps | Launch the app; find new apps |
-| `v`, `u` | Models | Choose the VPN for loading models; set the models URL |
+| `v`, `u` | Models | Choose the VPN for loading models; set the models provider |
 | `k` | Everywhere | Manage API keys |
 | `Esc` | Other screens | Return to Overview |
 | `Esc` `Esc` | Overview | Stop the apps, all VPNs, and the daemon |
@@ -217,7 +222,7 @@ Heaps keeps its configuration in `~/.config/heaps`. You rarely need to edit it.
 
 ```
 ~/.config/heaps/
-  heaps.json               VPNs, auto reload, models URL
+  heaps.json               VPNs, auto reload, models provider
   apps.json                apps: name, id, source, optional procs and terminalCommand
   keys.json                API keys
   vpn/<id>/
