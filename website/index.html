@@ -48,7 +48,7 @@
 
 <header class="wrap">
   <a class="brand" href="./" aria-label="Heaps">
-    <svg viewBox="0 0 212 148" aria-hidden="true"><path d="M0 148V0h38v54h62V0h38v148h-38V88H38v60z"/><circle cx="189" cy="118" r="23"/></svg>
+    <svg viewBox="0 0 212 148" aria-hidden="true"><path d="M0 19C0 8.51 8.51 0 19 0C29.49 0 38 8.51 38 19V54H100V19C100 8.51 108.51 0 119 0C129.49 0 138 8.51 138 19V129C138 139.49 129.49 148 119 148C108.51 148 100 139.49 100 129V88H38V129C38 139.49 29.49 148 19 148C8.51 148 0 139.49 0 129Z"/><circle cx="189" cy="118" r="23"/></svg>
     <span class="brand-name">Heaps</span>
     <span id="version"></span>
   </a>
@@ -74,7 +74,7 @@
 <section class="wrap hero hero-split" aria-label="Introduction">
   <div class="hero-side">
     <div class="hero-copy">
-      <p class="hero-version"><a href="#notes">Version 6.0.1</a> · Linux stable, Windows preview</p>
+      <p class="hero-version"><a href="#notes">Version 6.1</a> · Linux stable, Windows preview</p>
       <h1>Send each app through its own VPN</h1>
       <p class="hero-sub">Route chosen apps and sites through OpenVPN, WireGuard, VLESS, AnyConnect, or FortiVPN while everything else connects directly.</p>
     </div>
@@ -96,7 +96,7 @@
         <div class="steps" id="deb">
           <div class="dl-grid">
             <div class="dl-actions">
-              <p class="dl-meta"><code data-template="heaps_{v}_amd64.deb">heaps_6.0.1_amd64.deb</code> · Ubuntu 22.04+, Debian 12+ (64-bit)</p>
+              <p class="dl-meta"><code data-template="heaps_{v}_amd64.deb">heaps_6.1_amd64.deb</code> · Ubuntu 22.04+, Debian 12+ (64-bit)</p>
               <div class="downloads">
                 <a class="button" data-file="heaps_{v}_amd64.deb" href="https://github.com/DanZne/heaps/releases/latest"><svg class="line-icon btn-icon" aria-hidden="true"><use href="#i-download"/></svg>Download the .deb</a>
                 <a class="button secondary" data-file="SHA256SUMS" href="https://github.com/DanZne/heaps/releases/latest">SHA256SUMS</a>
@@ -114,7 +114,7 @@ sudo apt install ./heaps_VERSION_amd64.deb</code></pre></div>
         <div class="steps" id="appimage">
           <div class="dl-grid">
             <div class="dl-actions">
-              <p class="dl-meta"><code data-template="Heaps-{v}-x86_64.AppImage">Heaps-6.0.1-x86_64.AppImage</code> · Any Linux with systemd, cgroup v2 &amp; Wayland</p>
+              <p class="dl-meta"><code data-template="Heaps-{v}-x86_64.AppImage">Heaps-6.1-x86_64.AppImage</code> · Any Linux with systemd, cgroup v2 &amp; Wayland</p>
               <div class="downloads">
                 <a class="button" data-file="Heaps-{v}-x86_64.AppImage" href="https://github.com/DanZne/heaps/releases/latest"><svg class="line-icon btn-icon" aria-hidden="true"><use href="#i-download"/></svg>Download the AppImage</a>
                 <a class="button secondary" data-file="SHA256SUMS" href="https://github.com/DanZne/heaps/releases/latest">SHA256SUMS</a>
@@ -142,7 +142,7 @@ chmod +x Heaps-VERSION-x86_64.AppImage &amp;&amp;
         <div class="steps" id="msi">
           <div class="dl-grid">
             <div class="dl-actions">
-              <p class="dl-meta"><code data-template="Heaps-{v}-x64-setup.msi">Heaps-6.0.1-x64-setup.msi</code> · Windows 10 &amp; 11 (64-bit)</p>
+              <p class="dl-meta"><code data-template="Heaps-{v}-x64-setup.msi">Heaps-6.1-x64-setup.msi</code> · Windows 10 &amp; 11 (64-bit)</p>
               <div class="downloads">
                 <a class="button" data-file="Heaps-{v}-x64-setup.msi" href="https://github.com/DanZne/heaps/releases/latest"><svg class="line-icon btn-icon" aria-hidden="true"><use href="#i-download"/></svg>Download the .msi</a>
                 <a class="button secondary" data-file="SHA256SUMS" href="https://github.com/DanZne/heaps/releases/latest">SHA256SUMS</a>
@@ -161,7 +161,7 @@ chmod +x Heaps-VERSION-x86_64.AppImage &amp;&amp;
 
           <div class="dl-grid">
             <div class="dl-actions">
-              <p class="dl-meta"><code data-template="Heaps-{v}-x64-portable.exe">Heaps-6.0.1-x64-portable.exe</code> · Windows 10 &amp; 11 (64-bit, No install)</p>
+              <p class="dl-meta"><code data-template="Heaps-{v}-x64-portable.exe">Heaps-6.1-x64-portable.exe</code> · Windows 10 &amp; 11 (64-bit, No install)</p>
               <div class="downloads">
                 <a class="button" data-file="Heaps-{v}-x64-portable.exe" href="https://github.com/DanZne/heaps/releases/latest"><svg class="line-icon btn-icon" aria-hidden="true"><use href="#i-download"/></svg>Download the .exe</a>
                 <a class="button secondary" data-file="SHA256SUMS" href="https://github.com/DanZne/heaps/releases/latest">SHA256SUMS</a>
@@ -493,7 +493,16 @@ chmod +x Heaps-VERSION-x86_64.AppImage &amp;&amp;
   </div>
   <div class="notes">
     <article class="note group">
-      <h3>Version 6 <span class="note-tag">Latest</span></h3>
+      <h3>Version 6.1 <span class="note-tag">Latest</span></h3>
+      <p class="note-date">December 2026</p>
+      <ul>
+        <li>Models: enter only the provider’s site, <code>openrouter.ai</code> for OpenRouter or your own site for Aion.</li>
+        <li>On Linux, the provider’s site goes through the VPN you choose for the models.</li>
+        <li>A rounder logo.</li>
+      </ul>
+    </article>
+    <article class="note group">
+      <h3>Version 6</h3>
       <p class="note-date">December 2026</p>
       <ul>
         <li>One shared core for Linux and the new Windows preview.</li>
@@ -552,7 +561,7 @@ chmod +x Heaps-VERSION-x86_64.AppImage &amp;&amp;
   <div class="wrap footer-grid">
     <div class="footer-brand">
       <a class="brand" href="./" aria-label="Heaps">
-        <svg viewBox="0 0 212 148" aria-hidden="true"><path d="M0 148V0h38v54h62V0h38v148h-38V88H38v60z"/><circle cx="189" cy="118" r="23"/></svg>
+        <svg viewBox="0 0 212 148" aria-hidden="true"><path d="M0 19C0 8.51 8.51 0 19 0C29.49 0 38 8.51 38 19V54H100V19C100 8.51 108.51 0 119 0C129.49 0 138 8.51 138 19V129C138 139.49 129.49 148 119 148C108.51 148 100 139.49 100 129V88H38V129C38 139.49 29.49 148 19 148C8.51 148 0 139.49 0 129Z"/><circle cx="189" cy="118" r="23"/></svg>
         <span class="brand-name">Heaps</span>
       </a>
       <p>Per-app and per-site VPN routing for Linux, with a Windows preview. No accounts, no analytics, and verified checksums on every release.</p>
